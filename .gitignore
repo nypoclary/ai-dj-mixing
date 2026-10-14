@@ -1,0 +1,21 @@
+# Owned music and generated data
+data/tracks/
+data/cache/
+outputs/
+logs/
+
+# Secrets
+.env
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# OS
+.DS_Store

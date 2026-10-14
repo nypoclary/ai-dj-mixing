@@ -1,0 +1,27 @@
+# Transition rules
+# Status: DRAFT, finalized in week 2.
+# This file is the single source of truth for transition rules.
+# All values below are placeholders.
+
+version: 0
+status: draft
+
+# rules:
+#   # Transitions start on a downbeat (bar 1, beat 1).
+#   start_on_downbeat: true
+#
+#   # Allowed transition lengths, in bars.
+#   allowed_lengths_bars: [8, 16, 32]
+#
+#   # At most one bass stem at full gain at any moment.
+#   max_full_gain_bass: 1
+#
+#   # Vocals from both tracks must never play at the same time.
+#   allow_vocal_overlap: false
+#
+#   # Key clash threshold (placeholder: metric and value decided in week 2).
+#   key_clash_threshold: TBD
+#
+#   # Stem gain range (linear).
+#   gain_min: 0.0
+#   gain_max: 1.0
