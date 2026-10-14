@@ -17,6 +17,10 @@ An LLM will write the plans later. **Current phase: week 1 environment spike. Do
 - Show me a plan before writing code.
 - Tell me how to test each change.
 - Record every version problem and workaround in `notes/SPIKE_NOTES.md`.
+- At the end of every stage (each prompt/task), add a new stage to `PROJECT_LOG.txt`, in the same
+  simple style: short, plain sentences covering what I asked, what was done, my own changes and
+  decisions, problems and fixes, mini tests (WORKED / FAILED), and the result (commit or not).
+  Also update its "WHERE THINGS STAND NOW" section.
 
 ## Code
 - Each pipeline stage is its own module with JSON in and JSON out, so it can be re-run or replaced alone.
