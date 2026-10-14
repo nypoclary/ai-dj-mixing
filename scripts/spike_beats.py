@@ -1,9 +1,11 @@
 """Spike: beat tracking on one track. Prints beat statistics and writes a click overlay.
 
+Input must be a converted WAV: run scripts/convert_to_wav.py first.
+
 Usage (from the project root, with the venv active):
-    python scripts/spike_beats.py data/tracks/my_track.mp3
-    python scripts/spike_beats.py data/tracks/my_track.mp3 --force            # ignore the cache
-    python scripts/spike_beats.py data/tracks/my_track.mp3 --backend librosa  # try the fallback
+    python scripts/spike_beats.py data/tracks_wav/my_track.wav
+    python scripts/spike_beats.py data/tracks_wav/my_track.wav --force            # ignore the cache
+    python scripts/spike_beats.py data/tracks_wav/my_track.wav --backend librosa  # try the fallback
 """
 import argparse
 import csv
@@ -23,12 +25,12 @@ from djmix.clicks import write_click_overlay  # noqa: E402
 
 
 def find_bpm_guess(audio_path):
-    """Return bpm_guess from data/tracks.csv for this file name, or None."""
+    """Return bpm_guess from data/tracks.csv for this track (matched by file name without extension), or None."""
     if not config.TRACKS_CSV.exists():
         return None
     with open(config.TRACKS_CSV, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            if row["filename"] == Path(audio_path).name and row["bpm_guess"]:
+            if Path(row["filename"]).stem == Path(audio_path).stem and row["bpm_guess"]:
                 return float(row["bpm_guess"])
     return None
 

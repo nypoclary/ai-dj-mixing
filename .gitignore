@@ -1,6 +1,8 @@
 # Owned music and generated data
 data/tracks/
+data/tracks_wav/
 data/cache/
+data/estimations/
 outputs/
 logs/
 

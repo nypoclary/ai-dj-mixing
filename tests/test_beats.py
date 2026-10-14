@@ -7,7 +7,7 @@ import soundfile as sf
 
 from djmix import config
 from djmix.analyze import beats as beats_module
-from djmix.analyze.beats import cache_path, estimate_downbeats, get_beats
+from djmix.analyze.beats import cache_path, estimate_downbeats, get_beats, qa_beats
 from djmix.clicks import make_clicks, write_click_overlay
 
 SR = 22050
@@ -122,3 +122,86 @@ def test_beat_this_backend_returns_seconds(track):
     assert len(beats) > 0 and len(downbeats) > 0
     assert np.all(np.diff(beats) > 0)  # sorted
     assert 0 <= beats[0] and beats[-1] <= duration  # seconds, inside the track
+
+
+# ---------------------------------------------------------------------------
+# Input format and cache key
+# ---------------------------------------------------------------------------
+
+def test_non_wav_input_gives_clear_error():
+    with pytest.raises(ValueError, match="convert_to_wav"):
+        get_beats("data/tracks/song.mp3")
+
+
+def test_cache_path_changes_with_backend_model_and_content(track, monkeypatch):
+    path, _, _ = track
+    base = cache_path(path, backend="beat_this", model="final0")
+
+    assert cache_path(path, backend="librosa") != base  # other backend
+    assert cache_path(path, backend="beat_this", model="final1") != base  # other model
+    assert cache_path(path, backend="beat_this", model="final0") == base  # same inputs, same path
+
+    monkeypatch.setattr(beats_module, "WRAPPER_VERSION", "999")
+    assert cache_path(path, backend="beat_this", model="final0") != base  # other wrapper version
+    monkeypatch.undo()
+
+    # Same file name, different audio content -> different cache path.
+    y, sr = sf.read(path)
+    sf.write(path, y * 0.5, sr)
+    assert cache_path(path, backend="beat_this", model="final0") != base
+
+
+# ---------------------------------------------------------------------------
+# qa_beats (plain arrays, no audio)
+# ---------------------------------------------------------------------------
+
+def make_grid(bpm, bars=16, start=0.5):
+    """Return (beats, downbeats) for a perfect 4/4 grid."""
+    beats = start + np.arange(bars * 4 + 1) * 60.0 / bpm
+    return beats, beats[::4]
+
+
+def test_qa_clean_124_grid_passes():
+    beats, downbeats = make_grid(124)
+    qa = qa_beats(beats, downbeats, bpm_guess=124)
+    assert qa["verdict"] == "PASS", qa["reasons"]
+    assert qa["bpm_from_beats"] == pytest.approx(124)
+    assert qa["bpm_from_bars"] == pytest.approx(124)
+    assert qa["fraction_4beat_bars"] == 1.0
+    assert qa["downbeat_interval_cv"] == pytest.approx(0, abs=1e-9)
+
+
+def test_qa_double_tempo_is_flagged():
+    beats, downbeats = make_grid(248)  # tracker counted eighth notes
+    qa = qa_beats(beats, downbeats, bpm_guess=124)
+    assert qa["half_double_flag"] is True
+    assert qa["verdict"] == "REVIEW"
+
+
+def test_qa_missing_beat_in_one_bar_needs_review():
+    beats, downbeats = make_grid(124)
+    beats = np.delete(beats, 6)  # remove beat 3 of bar 2 (not a downbeat)
+    qa = qa_beats(beats, downbeats, bpm_guess=124)
+    assert qa["beats_per_bar_histogram"]["3"] == 1
+    assert qa["fraction_4beat_bars"] == pytest.approx(15 / 16)
+    assert qa["verdict"] == "REVIEW"
+
+
+def test_qa_beats_and_downbeats_disagree_needs_review():
+    beats, _ = make_grid(124)
+    downbeats = beats[::2]  # a "bar" every 2 beats -> bar tempo 248
+    qa = qa_beats(beats, downbeats, bpm_guess=124)
+    assert qa["bpm_agree"] is False
+    assert qa["verdict"] == "REVIEW"
+
+
+def test_qa_tempo_is_not_biased_by_20ms_time_grid():
+    # Beat This outputs times rounded to 20 ms. With 60 / median(single interval)
+    # this clean 128 BPM grid read as 130.4 BPM and failed the 2% agreement check.
+    beats, downbeats = make_grid(128, bars=32)
+    beats = np.round(beats / 0.02) * 0.02
+    downbeats = np.round(downbeats / 0.02) * 0.02
+    qa = qa_beats(beats, downbeats, bpm_guess=128)
+    assert qa["bpm_from_beats"] == pytest.approx(128, abs=0.5)
+    assert qa["bpm_from_bars"] == pytest.approx(128, abs=0.5)
+    assert qa["verdict"] == "PASS", qa["reasons"]

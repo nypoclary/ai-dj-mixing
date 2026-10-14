@@ -11,7 +11,12 @@
 #   scipy==1.11.4        msaf 0.1.80 does `from scipy import inf`, removed in newer scipy
 #   librosa==0.11.0      librosa 1.0 needs Python >= 3.12 and numpy >= 2.1
 #   torch==2.14.1+cpu    CPU build from the PyTorch index below (no CUDA GPU on this machine)
-#   torchaudio==2.11.0+cpu  newest torchaudio; works with torch 2.14.1 (tested). Needed by beat-this.
+#   torchaudio==2.11.0+cpu  newest torchaudio; MISMATCHED with torch 2.14.1 ON PURPOSE (tested, works).
+#                        Do not change without re-running check_env.py and the Demucs test.
+#   numba==0.68.0        librosa's JIT compiler; pinned with numpy 1.26.4
+#
+# enum34 is deliberately NOT installed. msaf 0.1.80 lists it as a dependency, so pip installs it;
+# remove it afterwards with:  python -m pip uninstall -y enum34   (see notes/SPIKE_NOTES.md, problem 11)
 #
 # madmom is NOT used (needs C++ build tools on Windows). Beat This replaces it.
 
@@ -33,7 +38,6 @@ cycler==0.12.1
 decorator==5.3.1
 demucs==4.1.0
 einops==0.8.2
-enum34==1.1.10
 filelock==3.32.3
 fonttools==4.67.0
 fsspec==2026.7.0

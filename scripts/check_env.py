@@ -3,14 +3,16 @@
 Run from the project root with the virtual environment active:
     python scripts/check_env.py
 
-Prints a PASS/FAIL table. Exits with code 1 if any REQUIRED check fails,
+Prints a PASS/FAIL/WARN/SKIP table. Exits with code 1 if any check FAILs (WARN and SKIP do not fail),
 so it can also be used in scripts or CI.
 """
 import importlib
 import importlib.metadata
 import platform
 import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 # Make the djmix package in src/ importable, to read the Beat This model name from config.
@@ -34,7 +36,7 @@ LIBRARIES = [
 
 # (command name, required?, why it is needed)
 COMMANDS = [
-    ("ffmpeg", True, "convert M4A etc. to WAV; librosa decoding fallback"),
+    ("ffmpeg", True, "used by scripts/convert_to_wav.py (MP3/M4A/FLAC/OGG -> WAV)"),
     ("rubberband", False, "not needed: pedalboard.time_stretch is used instead"),
 ]
 
@@ -80,6 +82,43 @@ def check_beat_this_model():
     return "PASS", f"{name} downloaded now to {path}"
 
 
+def check_torch_pair():
+    """torch and torchaudio are normally released as a pair with the same major.minor version.
+
+    Ours are deliberately mismatched (torchaudio 2.11 with torch 2.14, see SPIKE_NOTES.md),
+    so a mismatch is a WARN, not a FAIL.
+    """
+    try:
+        import torch
+        import torchaudio
+    except Exception as error:
+        return "FAIL", f"{type(error).__name__}: {error}"
+    torch_mm = torch.__version__.split(".")[:2]
+    audio_mm = torchaudio.__version__.split(".")[:2]
+    versions = f"torch {torch.__version__} / torchaudio {torchaudio.__version__}"
+    if torch_mm == audio_mm:
+        return "PASS", versions + " (matching pair)"
+    return "WARN", versions + " (mismatched on purpose; see SPIKE_NOTES problem 7)"
+
+
+def check_soundfile_reads_mp3():
+    """Make a 1-second MP3 with ffmpeg and check soundfile can read it. SKIP without ffmpeg."""
+    if shutil.which("ffmpeg") is None:
+        return "SKIP", "ffmpeg not found, so no test MP3 could be made"
+    import soundfile
+
+    with tempfile.TemporaryDirectory() as folder:
+        mp3_path = Path(folder) / "test.mp3"
+        command = ["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi",
+                   "-i", "sine=frequency=440:duration=1", "-ar", "44100", str(mp3_path)]
+        try:
+            subprocess.run(command, check=True)
+            data, sr = soundfile.read(mp3_path)
+        except Exception as error:
+            return "FAIL", f"{type(error).__name__}: {error}"
+    return "PASS", f"read {len(data) / sr:.2f} s at {sr} Hz (libsndfile {soundfile.__libsndfile_version__})"
+
+
 def check_torch_device():
     """Return the best available torch device: 'cuda', 'mps' or 'cpu'."""
     try:
@@ -119,7 +158,9 @@ def main():
         if status == "FAIL" and not required:
             status = "WARN"
         rows.append((name, status, detail))
+    rows.append(("torch pair", *check_torch_pair()))
     rows.append(("torch device", *check_torch_device()))
+    rows.append(("soundfile mp3", *check_soundfile_reads_mp3()))
     rows.append(("time stretch", *check_time_stretch()))
     rows.append(("beat-this model", *check_beat_this_model()))
     for command, required, reason in COMMANDS:

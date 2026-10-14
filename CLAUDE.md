@@ -23,6 +23,17 @@ An LLM will write the plans later. **Current phase: week 1 environment spike. Do
 - Cache heavy results (decoded WAV, stems, features). Never recompute if the cached file exists, unless I pass `--force`.
 - Prefer simple, readable code over clever code. I am a student and must explain every part.
 
+## Audio input
+- Original files in `data/tracks/` (MP3, M4A, ...) are converted once with `scripts/convert_to_wav.py`
+  to 44.1 kHz stereo WAV in `data/tracks_wav/` (uses ffmpeg).
+- Beat This, Demucs and the renderer only read the converted WAV files, never the original MP3 or M4A.
+  `get_beats()` raises an error for anything that is not `.wav`.
+
+## Dependencies
+- Do not change the torch version. torch 2.14.1 and torchaudio 2.11.0 are mismatched on purpose;
+  do not change either without re-running `scripts/check_env.py` and the Demucs test.
+- enum34 stays uninstalled (msaf lists it, but does not need it on Python 3.11).
+
 ## Analysis backends
 - Beat and downbeat tracking: **Beat This** (`beat-this`, default), then **librosa** as fallback.
   Set in `src/djmix/config.py` (`BEAT_BACKEND`). Other code only calls `djmix.analyze.beats.get_beats()`.
