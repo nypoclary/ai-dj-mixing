@@ -91,3 +91,20 @@ drop:
   # at least this many of the next 16 bars have both, and few of the 4 bars before do.
   min_active_bars_of_16: 12
   max_active_bars_before: 1
+
+# Low end during the transition. PROVISIONAL. The user approved the baseline's 8-bar thin
+# build-up by ear on 25 December 2026, so that is the most allowed before a drop.
+low_end:
+  # Bars without any bassline that end at the incoming track's drop: a build-up.
+  max_buildup_bars: 8
+  # Any other stretch without a bassline is an accident. The baseline has up to 2 bars.
+  max_accidental_gap_bars: 2
+  # A bassline must play for this many bars in a row to end a gap. One stray bar does not.
+  min_bassline_run_bars: 2
+
+llm:
+  # One first answer plus up to 3 retries.
+  max_attempts: 4
+  timeout_s: 60.0
+  # Caps what one call can cost. Earlier house calls used at most 1073 output tokens.
+  max_output_tokens: 6000

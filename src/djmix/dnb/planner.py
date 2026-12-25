@@ -68,9 +68,26 @@ def loudest_phrase_lufs(wav, analysis, first_bar, last_bar, phrase):
 
 
 def make_dnb_plan(outgoing, incoming, tracks, length_bars=None):
-    """Build a plan from two analyses (see analyze.py). Returns the plan dict."""
-    phrase = PROFILE["style"]["phrase_bars"]
+    """The baseline plan: cues from choose_cues, bass swap 8 bars before the end."""
     length = length_bars or RULES["default_length_bars"]
+    out_bar, in_bar = choose_cues(outgoing, incoming, length,
+                                  PROFILE["excerpt"]["lead_in_bars"],
+                                  PROFILE["excerpt"]["lead_out_bars"],
+                                  PROFILE["style"]["phrase_bars"])
+    out_id, in_id = outgoing["track_id"], incoming["track_id"]
+    rationale = (
+        f"{in_id}'s drop (its bar {in_bar + length}) lands where the {length}-bar "
+        f"transition ends. {out_id} leaves from its bar {out_bar}. The bass swaps "
+        f"instantly at transition bar {length - 8}, during {in_id}'s build-up, so there "
+        f"is only one bassline and no double drop.")
+    return build_plan(outgoing, incoming, tracks, out_bar, in_bar, length, length - 8,
+                      dnb_envelopes(length), PLANNER_NAME, rationale)
+
+
+def build_plan(outgoing, incoming, tracks, out_bar, in_bar, length, swap, gains_by_stem,
+               planner, rationale):
+    """Turn the musical choices into a full plan. Shared by the baseline and the LLM."""
+    phrase = PROFILE["style"]["phrase_bars"]
     lead_in = PROFILE["excerpt"]["lead_in_bars"]
     lead_out = PROFILE["excerpt"]["lead_out_bars"]
     out_id, in_id = outgoing["track_id"], incoming["track_id"]
@@ -79,7 +96,6 @@ def make_dnb_plan(outgoing, incoming, tracks, length_bars=None):
                           RULES["max_tempo_gap_pct"])
     if not gap["ok"]:
         raise ValueError(gap["error"])
-    out_bar, in_bar = choose_cues(outgoing, incoming, length, lead_in, lead_out, phrase)
 
     bar_s = 240.0 / outgoing["bpm"]
     slip_ms = abs(gap["stretch_ratio"] - 1.0) * (length + lead_out) * bar_s * 1000
@@ -115,24 +131,20 @@ def make_dnb_plan(outgoing, incoming, tracks, length_bars=None):
 
     plan = {
         "schema_version": SCHEMA_VERSION,
-        "planner": PLANNER_NAME,
+        "planner": planner,
         "profile": "dnb (provisional)",
         "fallback": False,
-        "rationale": (
-            f"{in_id}'s drop (its bar {in_bar + length}) lands where the {length}-bar "
-            f"transition ends. {out_id} leaves from its bar {out_bar}. The bass swaps "
-            f"instantly at transition bar {length - 8}, during {in_id}'s build-up, so there "
-            f"is only one bassline and no double drop."),
+        "rationale": rationale,
         "pair": f"{out_id}_to_{in_id}",
         "outgoing": side("outgoing", outgoing, out_wav, out_bar),
         "incoming": side("incoming", incoming, in_wav, in_bar),
         "transition": {
             "length_bars": length, "lead_in_bars": lead_in, "lead_out_bars": lead_out,
-            "bass_swap_bar": length - 8,
+            "bass_swap_bar": swap,
             "bar_seconds": round(bar_s, 6), "length_seconds": round(length * bar_s, 3),
             "tempo_gap_pct": round(gap["gap_pct"], 4),
         },
-        "gains": dnb_envelopes(length),
+        "gains": gains_by_stem,
     }
     plan["incoming"]["time_stretch_ratio"] = round(ratio, 6)
     return plan
