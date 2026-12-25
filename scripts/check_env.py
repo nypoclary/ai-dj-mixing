@@ -32,6 +32,9 @@ LIBRARIES = [
     ("pedalboard", "pedalboard", True),
     ("pyyaml", "yaml", True),
     ("pytest", "pytest", True),
+    ("python-dotenv", "dotenv", True),  # loads the LLM API key from .env (step 6)
+    ("pyloudnorm", "pyloudnorm", True),  # integrated LUFS for level matching (step 2)
+    ("openai", "openai", True),  # LLM planner (step 6)
 ]
 
 # (command name, required?, why it is needed)

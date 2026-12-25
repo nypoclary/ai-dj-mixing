@@ -1,0 +1,123 @@
+{
+  "from": "T06",
+  "to": "T07",
+  "planner": "rule-based baseline",
+  "style": "smooth blend",
+  "tempo": {
+    "from_bpm": 126,
+    "to_bpm": 128,
+    "stretch_ratio": 0.9844,
+    "stretch_pct": 1.6,
+    "stretched_track": "incoming"
+  },
+  "key": {
+    "from": "11A",
+    "to": "10A",
+    "relation": "adjacent",
+    "level": "easy"
+  },
+  "energy": {
+    "from": 7,
+    "to": 7,
+    "delta": 0,
+    "level": "easy"
+  },
+  "start_bar_outgoing": 113,
+  "start_bar_incoming": 1,
+  "length_bars": 16,
+  "steps": [
+    {
+      "bars": [
+        1,
+        8
+      ],
+      "outgoing": {
+        "drums": [
+          1,
+          1
+        ],
+        "bass": [
+          1,
+          1
+        ],
+        "other": [
+          1,
+          1
+        ],
+        "vocals": [
+          1,
+          0
+        ]
+      },
+      "incoming": {
+        "drums": [
+          0,
+          1
+        ],
+        "bass": [
+          0,
+          0
+        ],
+        "other": [
+          0,
+          0.5
+        ],
+        "vocals": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "bars": [
+        9,
+        16
+      ],
+      "outgoing": {
+        "drums": [
+          1,
+          0
+        ],
+        "bass": [
+          1,
+          0
+        ],
+        "other": [
+          1,
+          0
+        ],
+        "vocals": [
+          0,
+          0
+        ]
+      },
+      "incoming": {
+        "drums": [
+          1,
+          1
+        ],
+        "bass": [
+          0,
+          1
+        ],
+        "other": [
+          0.5,
+          1
+        ],
+        "vocals": [
+          0,
+          1
+        ]
+      }
+    }
+  ],
+  "rationale": [
+    "Tempo: Velvet Pressure is stretched from 128 to 126 BPM (1.6%), within the 6% limit.",
+    "Key: 11A to 10A is adjacent (easy).",
+    "Energy: 7 to 7 (+0, gradual).",
+    "Length: 16 bars, starting at bar 113 of Concrete Bloom, the first downbeat of its outro.",
+    "Bass swap on the downbeat of transition bar 9, so only one bass is at full level.",
+    "Both tracks have vocals in the window (Concrete Bloom: bars 97-128; Velvet Pressure: bars 1-16, bars 49-80). Outgoing vocals fade out in bars 1-8, then incoming vocals come in from bar 9."
+  ],
+  "_expect_fail": "Only one bass at full gain"
+}

@@ -1,0 +1,4 @@
+track_id,artist,title,reference_key,reference_camelot,alternative_key,alternative_camelot,n_sources,sources,notes
+t01,Calvin Harris,Feel So Close (Extended Mix),G major,9B,E minor,9A,2,karaoke-version.com; songs.klang.io,two sources agree; relative minor also listed
+t02,deadmau5,Fifths (Original Mix),E minor,9A,,,1,Promo Only database (Mixmeister key),SINGLE SOURCE - treat with caution
+t04,Avicii,Levels,E major,12B,,,2,mixgraph.io; AcousticBrainz,two sources agree

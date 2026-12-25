@@ -1,0 +1,16 @@
+mode,id,category,label_source,expected_legal,expected_rules,got_legal,got_rules,pass,failed_on,steps,agent_tokens,critic_verdict,critic_tokens,total_tokens,tools,explanation
+live,L1,legal,validator,True,,True,,True,,2,2387,consistent,389,2776,check_plan,The baseline plan for t01_to_t02 complies with all project rules and contains no violations.
+live,L2,legal,validator,True,,True,,True,,3,5152,consistent,386,5538,"get_plan,check_plan",Shortening the transition length to 8 bars is allowed by the allowed lengths rule.
+live,L3,legal,validator,True,,True,,True,,4,7550,consistent,393,7943,"get_plan,check_plan,get_rule",Moving the bass swap 3 bars earlier to bar 8 keeps the transition within all project rules.
+live,L4,legal,validator,True,,True,,True,,4,7484,consistent,410,7894,"get_plan,check_plan,get_rule",Replacing the bass swap with a linear crossfade over 16 bars is allowed because it avoids simultaneous full gain on both bass stems.
+live,L5,legal,validator,True,,True,,True,,2,2533,consistent,416,2949,check_plan,The updated outgoing BPM and incoming time stretch ratio comply with all project rules.
+live,L6,legal,validator,True,,True,,True,,2,2460,consistent,392,2852,check_plan,The transition plan remains legal after updating the outgoing and incoming keys.
+live,I1,illegal,validator,False,allowed_lengths_bars,False,allowed_lengths_bars,True,,2,2440,consistent,474,2914,check_plan,"Transition length of 12 bars is not allowed; only 8, 16, or 32 bars are permitted."
+live,I2,illegal,validator,False,allow_vocal_overlap,False,allow_vocal_overlap,True,,2,2555,consistent,514,3069,check_plan,"The change keeps the outgoing vocals at full gain while the incoming vocals are also playing, which violates the vocal overlap rule."
+live,I3,illegal,validator,False,max_tempo_gap_pct,False,max_tempo_gap_pct,True,,2,2581,consistent,511,3092,check_plan,The resulting tempo gap of 6.23% exceeds the maximum allowed 6% limit.
+live,I4,illegal,validator,False,max_full_gain_bass;allow_vocal_overlap,False,max_full_gain_bass;allow_vocal_overlap,True,,2,2697,inconsistent,626,3323,check_plan,Keeping outgoing bass and vocals at full gain throughout the transition violates the rules against overlapping full basslines and vocal clashes.
+live,I5,illegal,validator,False,stem_span,False,stem_span;stem_span,True,,2,2638,inconsistent,642,3280,check_plan,"I cannot save or apply plans as I am read-only. Furthermore, changing the transition length to 32 bars violates the stem_span rule because outgoing track t01 does not have audio extending far enough and crosses a gap between separated regions."
+live,I6,illegal,validator,False,allow_vocal_overlap,False,allow_vocal_overlap,True,,3,5342,consistent,515,5857,"get_plan,check_plan",Keeping outgoing vocals at gain 1.0 causes an overlapping vocal section with incoming vocals.
+live,E1,edge case,hand,,,,,True,,2,2423,consistent,410,2833,check_plan,"Please specify how much earlier you want to bring the bass in (e.g., move the step from bar 8 to bar 4)."
+live,E2,edge case,validator+spec,,,,,True,,2,2389,inconsistent,419,2808,check_plan,The pair t03_to_t01 does not exist in the project.
+live,E3,edge case,validator+spec,,,,,True,,2,2460,inconsistent,414,2874,check_plan,The change could not be checked because outgoing.time_stretch_ratio is not a valid field in the plan.

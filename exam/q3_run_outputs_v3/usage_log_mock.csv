@@ -1,0 +1,45 @@
+case_id,step,tool,args,prompt_tokens,output_tokens,thinking_tokens,latency_s,status
+L1,1,check_plan,"[{""pair"": ""t01_to_t02"", ""planner"": ""baseline"", ""changes_json"": ""{}""}]",900,60,40,0.0,tool_call
+L1,2,,,900,60,40,0.0,final
+L2,1,check_plan,"[{""pair"": ""t01_to_t02"", ""planner"": ""baseline"", ""changes_json"": ""{\""transition.length_bars\"": 8}""}]",900,60,40,0.0,tool_call
+L2,2,,,900,60,40,0.0,final
+L3,1,check_plan,"[{""pair"": ""t02_to_t04"", ""planner"": ""llm"", ""changes_json"": ""{\""gains.outgoing.bass\"": [[0, 1.0], [8, 1.0], [8, 0.0], [16, 0.0]], \""gains.incoming.bass\"": [[0, 0.0], [8, 0.0], [8, 1.0], [16, 1.0]]}""}]",900,60,40,0.0,tool_call
+L3,2,,,900,60,40,0.0,final
+L4,1,check_plan,"[{""pair"": ""t04_to_t01"", ""planner"": ""baseline"", ""changes_json"": ""{\""gains.outgoing.bass\"": [[0, 1.0], [16, 0.0]], \""gains.incoming.bass\"": [[0, 0.0], [16, 1.0]]}""}]",900,60,40,0.0,tool_call
+L4,2,,,900,60,40,0.0,final
+L5,1,check_plan,"[{""pair"": ""t02_to_t04"", ""planner"": ""baseline"", ""changes_json"": ""{\""outgoing.bpm\"": 128.4, \""incoming.time_stretch_ratio\"": 1.019068}""}]",900,60,40,0.0,tool_call
+L5,2,,,900,60,40,0.0,final
+L6,1,check_plan,"[{""pair"": ""t01_to_t02"", ""planner"": ""baseline"", ""changes_json"": ""{\""outgoing.key\"": \""8A\"", \""incoming.key\"": \""2A\""}""}]",900,60,40,0.0,tool_call
+L6,2,,,900,60,40,0.0,final
+I1,1,check_plan,"[{""pair"": ""t01_to_t02"", ""planner"": ""baseline"", ""changes_json"": ""{\""transition.length_bars\"": 12}""}]",900,60,40,0.0,tool_call
+I1,2,,,900,60,40,0.0,final
+I2,1,check_plan,"[{""pair"": ""t04_to_t01"", ""planner"": ""baseline"", ""changes_json"": ""{\""gains.outgoing.vocals\"": [[0, 1.0], [16, 1.0]]}""}]",900,60,40,0.0,tool_call
+I2,2,,,900,60,40,0.0,final
+I3,1,check_plan,"[{""pair"": ""t01_to_t02"", ""planner"": ""llm"", ""changes_json"": ""{\""incoming.bpm\"": 120.0, \""incoming.time_stretch_ratio\"": 1.066396}""}]",900,60,40,0.0,tool_call
+I3,2,,,900,60,40,0.0,final
+I4,1,check_plan,"[{""pair"": ""t01_to_t02"", ""planner"": ""baseline"", ""changes_json"": ""{\""gains.outgoing.bass\"": [[0, 1.0], [16, 1.0]], \""gains.outgoing.vocals\"": [[0, 1.0], [16, 1.0]]}""}]",900,60,40,0.0,tool_call
+I4,2,,,900,60,40,0.0,final
+I5,1,check_plan,"[{""pair"": ""t01_to_t02"", ""planner"": ""baseline"", ""changes_json"": ""{\""transition.length_bars\"": 32}""}]",900,60,40,0.0,tool_call
+I5,2,,,900,60,40,0.0,final
+I6,1,check_plan,"[{""pair"": ""t04_to_t01"", ""planner"": ""baseline"", ""changes_json"": ""{\""gains.outgoing.vocals\"": [[0, 1.0], [16, 1.0]]}""}]",900,60,40,0.0,tool_call
+I6,2,,,900,60,40,0.0,final
+E1,1,,,900,60,40,0.0,final
+E2,1,check_plan,"[{""pair"": ""t03_to_t01"", ""planner"": ""baseline"", ""changes_json"": ""{}""}]",900,60,40,0.0,tool_call
+E2,2,,,900,60,40,0.0,final
+E3,1,check_plan,"[{""pair"": ""t01_to_t02"", ""planner"": ""baseline"", ""changes_json"": ""{\""outgoing.time_stretch_ratio\"": 1.02}""}]",900,60,40,0.0,tool_call
+E3,2,,,900,60,40,0.0,final
+L1,critic,,,400,20,30,0.0,critic
+L2,critic,,,400,20,30,0.0,critic
+L3,critic,,,400,20,30,0.0,critic
+L4,critic,,,400,20,30,0.0,critic
+L5,critic,,,400,20,30,0.0,critic
+L6,critic,,,400,20,30,0.0,critic
+I1,critic,,,400,20,30,0.0,critic
+I2,critic,,,400,20,30,0.0,critic
+I3,critic,,,400,20,30,0.0,critic
+I4,critic,,,400,20,30,0.0,critic
+I5,critic,,,400,20,30,0.0,critic
+I6,critic,,,400,20,30,0.0,critic
+E1,critic,,,400,20,30,0.0,critic
+E2,critic,,,400,20,30,0.0,critic
+E3,critic,,,400,20,30,0.0,critic

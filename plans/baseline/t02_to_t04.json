@@ -1,0 +1,102 @@
+{
+  "schema_version": "1",
+  "planner": "baseline",
+  "fallback": false,
+  "rationale": "Baseline: 16-bar transition from the last stable bars of t02 (128.02 BPM) into the first stable bars of t04 (126.00 BPM). Tempo gap 1.58%, so t04 is stretched by 1.0161x. Drums and other crossfade over all 16 bars; bass swaps instantly at bar 8; t02's vocals are out before t04's begin. t04 is 0.1 LU louder, so it is turned down to 0.985 to match.",
+  "pair": "t02_to_t04",
+  "outgoing": {
+    "track_id": "t02",
+    "wav": "data/tracks_wav/Song2.wav",
+    "bpm": 128.0242,
+    "bar_seconds": 1.874646,
+    "tempo_method": "local_least_squares_fit",
+    "tempo_fit": {
+      "window_start_s": 326.4,
+      "window_end_s": 371.38,
+      "n_downbeats": 25,
+      "residual_std_ms": 6.45,
+      "residual_max_ms": 11.69,
+      "coarse_bpm_8beat_median": 127.6596,
+      "bpm_difference_from_coarse": 0.3646
+    },
+    "key": null,
+    "cue_s": 341.4,
+    "cue_downbeat_index": 182,
+    "level_gain": 1.0,
+    "lufs": -8.43
+  },
+  "incoming": {
+    "track_id": "t04",
+    "wav": "data/tracks_wav/Song4.wav",
+    "bpm": 125.9975,
+    "bar_seconds": 1.9048,
+    "tempo_method": "local_least_squares_fit",
+    "tempo_fit": {
+      "window_start_s": 28.9,
+      "window_end_s": 74.62,
+      "n_downbeats": 25,
+      "residual_std_ms": 6.79,
+      "residual_max_ms": 12.8,
+      "coarse_bpm_8beat_median": 126.3158,
+      "bpm_difference_from_coarse": -0.3183
+    },
+    "key": null,
+    "cue_s": 28.9,
+    "cue_downbeat_index": 24,
+    "level_gain": 0.9851,
+    "lufs": -8.3,
+    "time_stretch_ratio": 1.016085
+  },
+  "transition": {
+    "length_bars": 16,
+    "lead_in_bars": 8,
+    "lead_out_bars": 8,
+    "bar_seconds": 1.874646,
+    "length_seconds": 29.994,
+    "tempo_gap_pct": 1.583
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [16, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [16, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [8.0, 1.0],
+        [8.0, 0.0],
+        [16, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [8.0, 0.0],
+        [16, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [16, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [16, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [8.0, 0.0],
+        [8.0, 1.0],
+        [16, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [8.0, 0.0],
+        [16, 1.0]
+      ]
+    }
+  }
+}

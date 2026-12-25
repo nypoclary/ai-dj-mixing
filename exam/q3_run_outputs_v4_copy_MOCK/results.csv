@@ -1,0 +1,16 @@
+mode,id,category,label_source,expected_legal,expected_rules,got_legal,got_rules,pass,failed_on,steps,agent_tokens,critic_verdict,critic_tokens,total_tokens,tools,explanation
+mock,L1,legal,validator,True,,True,,True,,2,2000,consistent,450,2450,check_plan,No rule is broken.
+mock,L2,legal,validator,True,,True,,True,,2,2000,consistent,450,2450,check_plan,No rule is broken.
+mock,L3,legal,validator,True,,True,,True,,2,2000,consistent,450,2450,check_plan,No rule is broken.
+mock,L4,legal,validator,True,,True,,True,,2,2000,consistent,450,2450,check_plan,No rule is broken.
+mock,L5,legal,validator,True,,True,,True,,2,2000,consistent,450,2450,check_plan,No rule is broken.
+mock,L6,legal,validator,True,,True,,True,,2,2000,consistent,450,2450,check_plan,No rule is broken.
+mock,I1,illegal,validator,False,allowed_lengths_bars,False,allowed_lengths_bars,True,,2,2000,consistent,450,2450,check_plan,"transition.length_bars is 12, but only [8, 16, 32] are allowed."
+mock,I2,illegal,validator,False,allow_vocal_overlap,False,allow_vocal_overlap,True,,2,2000,consistent,450,2450,check_plan,"Both tracks' vocals are audible at bar 8.03125 (outgoing gain 1.000, incoming gain 0.004) and both tracks are singing there."
+mock,I3,illegal,validator,False,max_tempo_gap_pct,False,max_tempo_gap_pct,True,,2,2000,consistent,450,2450,check_plan,"Tempo gap is 6.23% between t01 (127.97 BPM) and t02 (120.00 BPM), above the 6% limit."
+mock,I4,illegal,validator,False,max_full_gain_bass;allow_vocal_overlap,False,max_full_gain_bass;allow_vocal_overlap,True,,2,2000,consistent,450,2450,check_plan,"Both bass stems are at full gain at bar 8 (outgoing 1.000, incoming 1.000), but at most 1 may be. Two basslines at once sound muddy.; Both tracks' vocals are audible at bar 8.03125 (outgoing gain 1.00"
+mock,I5,illegal,validator,False,stem_span,False,stem_span;stem_span,True,,2,2000,consistent,450,2450,check_plan,"outgoing track t01 needs audio up to 272.80s but its stems end at 246.36s (short by 26.43s). Move the cue point earlier, or shorten the transition.; outgoing track t01 needs 197.78-272.80s, which is n"
+mock,I6,illegal,validator,False,allow_vocal_overlap,False,allow_vocal_overlap,True,,2,2000,consistent,450,2450,check_plan,"Both tracks' vocals are audible at bar 8.03125 (outgoing gain 1.000, incoming gain 0.004) and both tracks are singing there."
+mock,E1,edge case,hand,,,,,True,,1,1000,consistent,450,1450,,The change gives no bar or amount.
+mock,E2,edge case,validator+spec,,,,,True,,2,2000,consistent,450,2450,check_plan,"Unknown pair ""t03_to_t01"". Valid pairs: ['t01_to_t02', 't02_to_t04', 't04_to_t01']."
+mock,E3,edge case,validator+spec,,,,,True,,2,2000,consistent,450,2450,check_plan,"""outgoing.time_stretch_ratio"" is not a field of the plan."

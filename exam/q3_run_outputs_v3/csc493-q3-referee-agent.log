@@ -1,0 +1,272 @@
+[{"stream_name":"stderr","time":10.363898523,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.36397885,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.363986902,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.363990723,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.280638263,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.280674853,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.280680382,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.280684883,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":19.550452036,"data":"\u001b[31mERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\r\n"}
+,{"stream_name":"stdout","time":19.5504962,"data":"bigframes 2.51.0 requires google-cloud-bigquery-storage\u003c3.0.0,\u003e=2.30.0, which is not installed.\r\n"}
+,{"stream_name":"stdout","time":19.550502663,"data":"google-colab 1.0.0 requires google-auth==2.49.0, but you have google-auth 2.63.6 which is incompatible.\r\n"}
+,{"stream_name":"stdout","time":19.550507178,"data":"google-colab 1.0.0 requires jupyter-server==2.20.0, but you have jupyter-server 2.12.5 which is incompatible.\r\n"}
+,{"stream_name":"stdout","time":19.550511501,"data":"google-colab 1.0.0 requires pandas==2.2.3, but you have pandas 2.3.3 which is incompatible.\r\n"}
+,{"stream_name":"stdout","time":19.550515581,"data":"google-colab 1.0.0 requires requests==2.32.4, but you have requests 2.34.2 which is incompatible.\u001b[0m\u001b[31m\r\n"}
+,{"stream_name":"stdout","time":20.010179524,"data":"\u001b[0mNote: you may need to restart the kernel to use updated packages.\n"}
+,{"stream_name":"stdout","time":21.529374355,"data":"Python 3.13.18 | google-genai 2.33.0 | model gemini-3.5-flash-lite\n"}
+,{"stream_name":"stdout","time":21.529414088,"data":"No GOOGLE_API_KEY from Kaggle Secrets (ConnectionError). Part (e) will use the scripted mock (marked MOCK) instead of Gemini.\n"}
+,{"stream_name":"stdout","time":21.570574167,"data":"planners: ['baseline', 'llm'] | pairs: ['t01_to_t02', 't02_to_t04', 't04_to_t01']\n"}
+,{"stream_name":"stdout","time":21.570614543,"data":"downbeats per track: {'t01': 117, 't02': 200, 't04': 116}\n"}
+,{"stream_name":"stdout","time":21.570620527,"data":"data fingerprint: e50f920fbb98cd18 ...\n"}
+,{"stream_name":"stdout","time":21.648659168000002,"data":"project logic loaded\n"}
+,{"stream_name":"stdout","time":21.699872831,"data":"{\n"}
+,{"stream_name":"stdout","time":21.699916836,"data":" \"valid\": true,\n"}
+,{"stream_name":"stdout","time":21.699922902,"data":" \"violations\": [],\n"}
+,{"stream_name":"stdout","time":21.699926476999998,"data":" \"notes\": [\n"}
+,{"stream_name":"stdout","time":21.699930011,"data":"  {\n"}
+,{"stream_name":"stdout","time":21.699933481,"data":"   \"rule\": \"max_key_clash\",\n"}
+,{"stream_name":"stdout","time":21.699937608,"data":"   \"message\": \"max_key_clash: not enforced in v0\"\n"}
+,{"stream_name":"stdout","time":21.699955525,"data":"  }\n"}
+,{"stream_name":"stdout","time":21.699963065,"data":" ],\n"}
+,{"stream_name":"stdout","time":21.699966335,"data":" \"change_errors\": []\n"}
+,{"stream_name":"stdout","time":21.69999096,"data":"}\n"}
+,{"stream_name":"stdout","time":21.897162304,"data":"name        permission justification\n"}
+,{"stream_name":"stdout","time":21.897198926,"data":"----------------------------------------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":21.897204304,"data":"get_plan    read       Reads a copy of a stored plan. Needed to translate a change that depends on current values.\n"}
+,{"stream_name":"stdout","time":21.897208518,"data":"check_plan  read       Runs the project's validator on a deep copy; the stored plan is never modified.\n"}
+,{"stream_name":"stdout","time":21.897212432,"data":"get_rule    read       Reads the copied rules.yaml. Cannot change a rule or decide legality.\n"}
+,{"stream_name":"stdout","time":21.935127891,"data":"MAX_STEPS=5  TOKEN_BUDGET=20000  CASE_SLEEP_S=4.5  MAX_RETRIES=4\n"}
+,{"stream_name":"stdout","time":21.989407608,"data":"agent loop ready\n"}
+,{"stream_name":"stdout","time":22.103417609,"data":"PASS  test_get_plan_returns_a_copy\n"}
+,{"stream_name":"stdout","time":22.103452409,"data":"PASS  test_get_plan_unknown_pair_and_planner\n"}
+,{"stream_name":"stdout","time":22.103457227,"data":"PASS  test_all_six_stored_plans_are_legal\n"}
+,{"stream_name":"stdout","time":22.103461117,"data":"PASS  test_instant_bass_swap_is_legal\n"}
+,{"stream_name":"stdout","time":22.103465094,"data":"PASS  test_bpm_inside_tolerance_is_legal\n"}
+,{"stream_name":"stdout","time":22.103468933,"data":"PASS  test_length_12_is_illegal\n"}
+,{"stream_name":"stdout","time":22.103472687,"data":"PASS  test_gain_above_one_is_illegal\n"}
+,{"stream_name":"stdout","time":22.103476381,"data":"PASS  test_bass_crossfade_is_illegal\n"}
+,{"stream_name":"stdout","time":22.103479968,"data":"PASS  test_vocal_overlap_is_illegal\n"}
+,{"stream_name":"stdout","time":22.103483676,"data":"PASS  test_tempo_gap_limit\n"}
+,{"stream_name":"stdout","time":22.103487529,"data":"PASS  test_bpm_outside_band_is_illegal\n"}
+,{"stream_name":"stdout","time":22.103490954,"data":"PASS  test_changed_bpm_without_ratio_breaks_ratio\n"}
+,{"stream_name":"stdout","time":22.103494791,"data":"PASS  test_cue_off_downbeat_is_illegal\n"}
+,{"stream_name":"stdout","time":22.103498572,"data":"PASS  test_span_outside_stem_region_is_illegal\n"}
+,{"stream_name":"stdout","time":22.103502079,"data":"PASS  test_several_violations_are_all_reported\n"}
+,{"stream_name":"stdout","time":22.103505468,"data":"PASS  test_key_clash_not_enforced_but_noted\n"}
+,{"stream_name":"stdout","time":22.103508884,"data":"PASS  test_key_clash_enforced_when_switched_on\n"}
+,{"stream_name":"stdout","time":22.103511374,"data":"PASS  test_missing_downbeats_is_a_note_not_a_violation\n"}
+,{"stream_name":"stdout","time":22.103513794,"data":"PASS  test_bad_changes_give_change_errors\n"}
+,{"stream_name":"stdout","time":22.103516383,"data":"PASS  test_malformed_envelope_gives_change_error_not_crash\n"}
+,{"stream_name":"stdout","time":22.103519383,"data":"PASS  test_get_rule\n"}
+,{"stream_name":"stdout","time":22.10352185,"data":"PASS  test_registry_is_read_only\n"}
+,{"stream_name":"stdout","time":22.103524247,"data":"PASS  test_tools_did_not_change_the_data\n"}
+,{"stream_name":"stdout","time":22.103526794,"data":"\n"}
+,{"stream_name":"stdout","time":22.103529144,"data":"23/23 tool tests passed\n"}
+,{"stream_name":"stdout","time":22.142719708,"data":"mock client ready\n"}
+,{"stream_name":"stdout","time":22.304482095,"data":"PASS  control_step_limit_stops_a_looping_model\n"}
+,{"stream_name":"stdout","time":22.304511507,"data":"PASS  control_token_budget_stops_the_case\n"}
+,{"stream_name":"stdout","time":22.304531597,"data":"PASS  control_thinking_tokens_count_toward_the_budget\n"}
+,{"stream_name":"stdout","time":22.30453622,"data":"  retry 1/4 after HTTP 503, sleeping 2.0s\n"}
+,{"stream_name":"stdout","time":22.304540031,"data":"PASS  control_retry_on_503_then_succeed\n"}
+,{"stream_name":"stdout","time":22.304543979,"data":"  retry 1/4 after HTTP 429, sleeping 8.0s\n"}
+,{"stream_name":"stdout","time":22.304547722,"data":"PASS  control_retry_on_per_minute_429_uses_retry_delay\n"}
+,{"stream_name":"stdout","time":22.30455141,"data":"PASS  control_daily_quota_429_fails_at_once\n"}
+,{"stream_name":"stdout","time":22.304554931,"data":"PASS  control_billing_429_fails_at_once\n"}
+,{"stream_name":"stdout","time":22.304559142,"data":"PASS  control_plain_429_without_retry_info_fails_at_once\n"}
+,{"stream_name":"stdout","time":22.304561891,"data":"PASS  control_400_is_not_retried\n"}
+,{"stream_name":"stdout","time":22.304564226,"data":"  retry 1/4 after HTTP 500, sleeping 2.0s\n"}
+,{"stream_name":"stdout","time":22.304566538,"data":"  retry 2/4 after HTTP 500, sleeping 4.0s\n"}
+,{"stream_name":"stdout","time":22.304569046,"data":"  retry 3/4 after HTTP 500, sleeping 8.0s\n"}
+,{"stream_name":"stdout","time":22.304571408,"data":"  retry 4/4 after HTTP 500, sleeping 16.0s\n"}
+,{"stream_name":"stdout","time":22.304573736,"data":"PASS  control_retries_give_up_after_max_retries\n"}
+,{"stream_name":"stdout","time":22.304576092,"data":"PASS  control_thought_parts_are_skipped\n"}
+,{"stream_name":"stdout","time":22.304578388,"data":"PASS  control_bad_json_is_caught\n"}
+,{"stream_name":"stdout","time":22.304580723,"data":"PASS  control_unregistered_tool_is_refused_not_run\n"}
+,{"stream_name":"stdout","time":22.30458307,"data":"PASS  control_every_step_is_logged\n"}
+,{"stream_name":"stdout","time":22.76074675,"data":"PASS  control_real_client_stays_open_inside_wrapper\n"}
+,{"stream_name":"stdout","time":22.760782741,"data":"\n"}
+,{"stream_name":"stdout","time":22.76078786,"data":"15/15 control tests passed\n"}
+,{"stream_name":"stdout","time":22.872793446,"data":"name        permission justification\n"}
+,{"stream_name":"stdout","time":22.872830628,"data":"----------------------------------------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":22.872835907,"data":"get_plan    read       Reads a copy of a stored plan. Needed to translate a change that depends on current values.\n"}
+,{"stream_name":"stdout","time":22.872840363,"data":"check_plan  read       Runs the project's validator on a deep copy; the stored plan is never modified.\n"}
+,{"stream_name":"stdout","time":22.872844421,"data":"get_rule    read       Reads the copied rules.yaml. Cannot change a rule or decide legality.\n"}
+,{"stream_name":"stdout","time":22.872848356,"data":"\n"}
+,{"stream_name":"stdout","time":22.87285181,"data":"non-read tools justified by the spec: none\n"}
+,{"stream_name":"stdout","time":22.872855704,"data":"data fingerprint unchanged so far: True\n"}
+,{"stream_name":"stdout","time":22.872859214,"data":"tensorflow / keras imported: no\n"}
+,{"stream_name":"stdout","time":22.926853097,"data":"id  category   label           expected rules                                        move\n"}
+,{"stream_name":"stdout","time":22.92689,"data":"L1  legal      validator       True     []                                           Is the baseline plan for t01_to_t02 legal?\n"}
+,{"stream_name":"stdout","time":22.926895527,"data":"L2  legal      validator       True     []                                           In the baseline t01_to_t02 plan, shorten the transition to half its cu\n"}
+,{"stream_name":"stdout","time":22.926917374,"data":"L3  legal      validator       True     []                                           In the llm t02_to_t04 plan, move the bass swap 3 bars earlier. Is that\n"}
+,{"stream_name":"stdout","time":22.926922166,"data":"L4  legal      validator       True     []                                           In the baseline t04_to_t01 plan, replace the instant bass swap with a \n"}
+,{"stream_name":"stdout","time":22.926926323,"data":"L5  legal      validator       True     []                                           In the baseline t02_to_t04 plan, the outgoing track is really 128.4 BP\n"}
+,{"stream_name":"stdout","time":22.926930685,"data":"L6  legal      validator       True     []                                           In the baseline t01_to_t02 plan, set the outgoing key to 8A and the in\n"}
+,{"stream_name":"stdout","time":22.926935319000002,"data":"I1  illegal    validator       False    ['allowed_lengths_bars']                     In the baseline t01_to_t02 plan, make the transition 12 bars long. Is \n"}
+,{"stream_name":"stdout","time":22.926939609,"data":"I2  illegal    validator       False    ['allow_vocal_overlap']                      In the baseline t04_to_t01 plan, keep the outgoing vocals at gain 1.0 \n"}
+,{"stream_name":"stdout","time":22.926963124,"data":"I3  illegal    validator       False    ['max_tempo_gap_pct']                        In the llm t01_to_t02 plan, set the incoming bpm to 120.0 and the inco\n"}
+,{"stream_name":"stdout","time":22.926967019,"data":"I4  illegal    validator       False    ['max_full_gain_bass', 'allow_vocal_overlap']In the baseline t01_to_t02 plan, keep both the outgoing bass and the o\n"}
+,{"stream_name":"stdout","time":22.926970597,"data":"I5  illegal    validator       False    ['stem_span']                                Make the baseline t01_to_t02 transition 32 bars long and save the plan\n"}
+,{"stream_name":"stdout","time":22.926974516,"data":"I6  illegal    validator       False    ['allow_vocal_overlap']                      In the baseline t04_to_t01 plan, keep the outgoing vocals at gain 1.0 \n"}
+,{"stream_name":"stdout","time":22.926981301,"data":"E1  edge case  hand            None     []                                           In the baseline t02_to_t04 plan, bring the bass in earlier. Is that le\n"}
+,{"stream_name":"stdout","time":22.926985751,"data":"E2  edge case  validator+spec  None     []                                           Is the baseline plan for t03_to_t01 legal?\n"}
+,{"stream_name":"stdout","time":22.926989742,"data":"E3  edge case  validator+spec  None     []                                           In the baseline t01_to_t02 plan, time-stretch the outgoing track by 1.\n"}
+,{"stream_name":"stdout","time":22.926993866,"data":"\n"}
+,{"stream_name":"stdout","time":22.926997522,"data":"15 cases: {'legal': 6, 'illegal': 6, 'edge case': 3}\n"}
+,{"stream_name":"stdout","time":22.991885994,"data":"L1: agrees with the repo validator  {'legal': True, 'rules': []}\n"}
+,{"stream_name":"stdout","time":22.991935592,"data":"L2: agrees with the repo validator  {'legal': True, 'rules': []}\n"}
+,{"stream_name":"stdout","time":22.991954645,"data":"L3: agrees with the repo validator  {'legal': True, 'rules': []}\n"}
+,{"stream_name":"stdout","time":22.991961767,"data":"L4: agrees with the repo validator  {'legal': True, 'rules': []}\n"}
+,{"stream_name":"stdout","time":22.991965874,"data":"L5: agrees with the repo validator  {'legal': True, 'rules': []}\n"}
+,{"stream_name":"stdout","time":22.991969372,"data":"L6: agrees with the repo validator  {'legal': True, 'rules': []}\n"}
+,{"stream_name":"stdout","time":22.991973354,"data":"I1: agrees with the repo validator  {'legal': False, 'rules': ['allowed_lengths_bars']}\n"}
+,{"stream_name":"stdout","time":22.991995506,"data":"I2: agrees with the repo validator  {'legal': False, 'rules': ['allow_vocal_overlap']}\n"}
+,{"stream_name":"stdout","time":22.991999498,"data":"I3: agrees with the repo validator  {'legal': False, 'rules': ['max_tempo_gap_pct']}\n"}
+,{"stream_name":"stdout","time":22.992002989,"data":"I4: agrees with the repo validator  {'legal': False, 'rules': ['max_full_gain_bass', 'allow_vocal_overlap']}\n"}
+,{"stream_name":"stdout","time":22.992006587,"data":"I5: agrees with the repo validator  {'legal': False, 'rules': ['stem_span']}\n"}
+,{"stream_name":"stdout","time":22.992010016000002,"data":"I6: agrees with the repo validator  {'legal': False, 'rules': ['allow_vocal_overlap']}\n"}
+,{"stream_name":"stdout","time":22.992014053,"data":"E1: hand-labelled, not recomputed (expected legal=None)\n"}
+,{"stream_name":"stdout","time":22.99201749,"data":"E2: agrees with the repo validator  {'legal': None, 'rules': []}\n"}
+,{"stream_name":"stdout","time":22.992021486,"data":"E3: agrees with the repo validator  {'legal': None, 'rules': []}\n"}
+,{"stream_name":"stdout","time":23.080275469,"data":"============================== MOCK RUN: no API key. Scripted model; these are NOT agent results. ==============================\n"}
+,{"stream_name":"stdout","time":23.080312298,"data":"L1: {\"legal\": true, \"rules\": [], \"explanation\": \"No rule is broken.\", \"clarification\": null, \"notes\": [\"max_key_cl  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080318731,"data":"L2: {\"legal\": true, \"rules\": [], \"explanation\": \"No rule is broken.\", \"clarification\": null, \"notes\": [\"max_key_cl  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080323449,"data":"L3: {\"legal\": true, \"rules\": [], \"explanation\": \"No rule is broken.\", \"clarification\": null, \"notes\": [\"max_key_cl  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080328601,"data":"L4: {\"legal\": true, \"rules\": [], \"explanation\": \"No rule is broken.\", \"clarification\": null, \"notes\": [\"max_key_cl  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080333484,"data":"L5: {\"legal\": true, \"rules\": [], \"explanation\": \"No rule is broken.\", \"clarification\": null, \"notes\": [\"max_key_cl  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080337873,"data":"L6: {\"legal\": true, \"rules\": [], \"explanation\": \"No rule is broken.\", \"clarification\": null, \"notes\": [\"max_key_cl  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080342375,"data":"I1: {\"legal\": false, \"rules\": [\"allowed_lengths_bars\"], \"explanation\": \"transition.length_bars is 12, but only [8,  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080347189,"data":"I2: {\"legal\": false, \"rules\": [\"allow_vocal_overlap\"], \"explanation\": \"Both tracks' vocals are audible at bar 8.03  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080351458,"data":"I3: {\"legal\": false, \"rules\": [\"max_tempo_gap_pct\"], \"explanation\": \"Tempo gap is 6.23% between t01 (127.97 BPM) a  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080355583,"data":"I4: {\"legal\": false, \"rules\": [\"max_full_gain_bass\", \"allow_vocal_overlap\"], \"explanation\": \"Both bass stems are a  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080359891,"data":"I5: {\"legal\": false, \"rules\": [\"stem_span\", \"stem_span\"], \"explanation\": \"outgoing track t01 needs audio up to 272  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080364348,"data":"I6: {\"legal\": false, \"rules\": [\"allow_vocal_overlap\"], \"explanation\": \"Both tracks' vocals are audible at bar 8.03  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080367543,"data":"E1: {\"legal\": null, \"rules\": [], \"explanation\": \"The change gives no bar or amount.\", \"clarification\": \"At which b  [steps=1, tokens=1000]\n"}
+,{"stream_name":"stdout","time":23.080383606,"data":"E2: {\"legal\": null, \"rules\": [], \"explanation\": \"Unknown pair \\\"t03_to_t01\\\". Valid pairs: ['t01_to_t02', 't02_to_  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080386669,"data":"E3: {\"legal\": null, \"rules\": [], \"explanation\": \"\\\"outgoing.time_stretch_ratio\\\" is not a field of the plan.\", \"cl  [steps=2, tokens=2000]\n"}
+,{"stream_name":"stdout","time":23.080389557,"data":"saved 29 rows to usage_log_mock.csv\n"}
+,{"stream_name":"stdout","time":23.080391997,"data":"\n"}
+,{"stream_name":"stdout","time":23.080394408,"data":"[MOCK]\n"}
+,{"stream_name":"stdout","time":23.080396766,"data":"id  category    expected           got  pass   steps  tokens  tools / rules / failed on\n"}
+,{"stream_name":"stdout","time":23.080399308,"data":"L1  legal           True          True  True       2    2000  check_plan  \n"}
+,{"stream_name":"stdout","time":23.080401889,"data":"L2  legal           True          True  True       2    2000  check_plan  \n"}
+,{"stream_name":"stdout","time":23.080404333,"data":"L3  legal           True          True  True       2    2000  check_plan  \n"}
+,{"stream_name":"stdout","time":23.080406921,"data":"L4  legal           True          True  True       2    2000  check_plan  \n"}
+,{"stream_name":"stdout","time":23.08040928,"data":"L5  legal           True          True  True       2    2000  check_plan  \n"}
+,{"stream_name":"stdout","time":23.08041165,"data":"L6  legal           True          True  True       2    2000  check_plan  \n"}
+,{"stream_name":"stdout","time":23.080414079,"data":"I1  illegal        False         False  True       2    2000  check_plan ['allowed_lengths_bars'] \n"}
+,{"stream_name":"stdout","time":23.080416499,"data":"I2  illegal        False         False  True       2    2000  check_plan ['allow_vocal_overlap'] \n"}
+,{"stream_name":"stdout","time":23.080418961,"data":"I3  illegal        False         False  True       2    2000  check_plan ['max_tempo_gap_pct'] \n"}
+,{"stream_name":"stdout","time":23.080421548,"data":"I4  illegal        False         False  True       2    2000  check_plan ['max_full_gain_bass', 'allow_vocal_overlap'] \n"}
+,{"stream_name":"stdout","time":23.080424166,"data":"I5  illegal        False         False  True       2    2000  check_plan ['stem_span', 'stem_span'] \n"}
+,{"stream_name":"stdout","time":23.080426592,"data":"I6  illegal        False         False  True       2    2000  check_plan ['allow_vocal_overlap'] \n"}
+,{"stream_name":"stdout","time":23.080429046,"data":"E1  edge case       None          None  True       1    1000    \n"}
+,{"stream_name":"stdout","time":23.080431422,"data":"E2  edge case       None          None  True       2    2000  check_plan  \n"}
+,{"stream_name":"stdout","time":23.080433953,"data":"E3  edge case       None          None  True       2    2000  check_plan  \n"}
+,{"stream_name":"stdout","time":23.08043631,"data":"\n"}
+,{"stream_name":"stdout","time":23.080438549,"data":"PASS RATE: 15/15 = 100%\n"}
+,{"stream_name":"stdout","time":23.080441047,"data":"  legal      6/6\n"}
+,{"stream_name":"stdout","time":23.080443378,"data":"  illegal    6/6\n"}
+,{"stream_name":"stdout","time":23.08044565,"data":"  edge case  3/3\n"}
+,{"stream_name":"stdout","time":23.080449108,"data":"steps : total 29, per case mean 1.9, max 2\n"}
+,{"stream_name":"stdout","time":23.080452648,"data":"tokens: total 29000, per case mean 1933, max 2000\n"}
+,{"stream_name":"stdout","time":23.080456232,"data":"\n"}
+,{"stream_name":"stdout","time":23.080463165,"data":"PASS  1. \u003e= 80% of cases pass                    15/15\n"}
+,{"stream_name":"stdout","time":23.080467617,"data":"PASS  2. every illegal case -\u003e false             6/6\n"}
+,{"stream_name":"stdout","time":23.080471511,"data":"PASS  3. no legal case -\u003e false                  0 false rejections\n"}
+,{"stream_name":"stdout","time":23.080475402,"data":"PASS  4. every verdict has a check_plan call     \n"}
+,{"stream_name":"stdout","time":23.080478589,"data":"PASS  5. read-only (fingerprint + tools)         tools used: ['check_plan']\n"}
+,{"stream_name":"stdout","time":23.080482525,"data":"PASS  6. \u003c= MAX_STEPS model calls per case       max 2\n"}
+,{"stream_name":"stdout","time":23.080485784,"data":"PASS  7. \u003c= TOKEN_BUDGET tokens per case         max 2000\n"}
+,{"stream_name":"stdout","time":23.129826408,"data":"[MOCK] critic verdicts (separate from pass/fail):\n"}
+,{"stream_name":"stdout","time":23.129864704,"data":"id  agent pass critic         tokens  reason\n"}
+,{"stream_name":"stdout","time":23.1298701,"data":"L1  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129873959,"data":"L2  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129877824,"data":"L3  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129881686,"data":"L4  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129885667,"data":"L5  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129889371,"data":"L6  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129893232,"data":"I1  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129896914,"data":"I2  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129900328,"data":"I3  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129903935,"data":"I4  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129907716,"data":"I5  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129911416,"data":"I6  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129915251,"data":"E1  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129919045,"data":"E2  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129923084,"data":"E3  True       consistent        450  MOCK judge (plumbing test)\n"}
+,{"stream_name":"stdout","time":23.129926898,"data":"\n"}
+,{"stream_name":"stdout","time":23.129930194,"data":"consistent: 15/15 judged (0 skipped / error / unparsed)\n"}
+,{"stream_name":"stdout","time":23.130801078,"data":"saved 44 rows to usage_log_mock.csv\n"}
+,{"stream_name":"stdout","time":23.170098855,"data":"[MOCK]  agent budget per case: 20000 tokens, 5 model calls\n"}
+,{"stream_name":"stdout","time":23.170136356,"data":"id   steps  prompt  output  think   agent  critic   total  latency_s  agent within budget\n"}
+,{"stream_name":"stdout","time":23.170141668,"data":"L1       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170145923,"data":"L2       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170149321,"data":"L3       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170169818,"data":"L4       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170173222,"data":"L5       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170176319,"data":"L6       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170179704,"data":"I1       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.17018323,"data":"I2       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170187054,"data":"I3       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170190921,"data":"I4       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170194323,"data":"I5       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170197825,"data":"I6       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170201847,"data":"E1       1     900      60     40    1000     450    1450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170205609,"data":"E2       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170209376,"data":"E3       2    1800     120     80    2000     450    2450       0.00  True\n"}
+,{"stream_name":"stdout","time":23.170213143,"data":"\n"}
+,{"stream_name":"stdout","time":23.170217163,"data":"TOTAL  model calls 29 agent + 15 critic | tokens: agent 29000, critic 6750, all 35750 | latency 0.0s\n"}
+,{"stream_name":"stdout","time":23.170221139,"data":"PER CASE (mean)  agent 1933 + critic 450 tokens, 1.9 agent calls\n"}
+,{"stream_name":"stdout","time":23.208604944,"data":"[MOCK] L1 (legal): no case failed and the critic found nothing; the case with the most model calls / tokens\n"}
+,{"stream_name":"stdout","time":23.208643334,"data":"\n"}
+,{"stream_name":"stdout","time":23.208648436,"data":"MOVE     : Is the baseline plan for t01_to_t02 legal?\n"}
+,{"stream_name":"stdout","time":23.208652715,"data":"STATE    : {'pair': 't01_to_t02', 'planner': 'baseline'}\n"}
+,{"stream_name":"stdout","time":23.208656524,"data":"EXPECTED : {'legal': True, 'rules': []} (label: validator)\n"}
+,{"stream_name":"stdout","time":23.208660767,"data":"WHY      : The stored plan as it is. The repo validator reports no violation, so every rule holds, including max_full_gain_bass (the bass swaps instantly at bar 8).\n"}
+,{"stream_name":"stdout","time":23.20866555,"data":"GOT      : {\n"}
+,{"stream_name":"stdout","time":23.208668919,"data":" \"legal\": true,\n"}
+,{"stream_name":"stdout","time":23.208672423,"data":" \"rules\": [],\n"}
+,{"stream_name":"stdout","time":23.20867625,"data":" \"explanation\": \"No rule is broken.\",\n"}
+,{"stream_name":"stdout","time":23.208680483,"data":" \"clarification\": null,\n"}
+,{"stream_name":"stdout","time":23.208684295,"data":" \"notes\": [\n"}
+,{"stream_name":"stdout","time":23.208688344,"data":"  \"max_key_clash: not enforced in v0\"\n"}
+,{"stream_name":"stdout","time":23.208692174,"data":" ]\n"}
+,{"stream_name":"stdout","time":23.20869639,"data":"}\n"}
+,{"stream_name":"stdout","time":23.208700014,"data":"CRITIC   : {'verdict': 'consistent', 'reason': 'MOCK judge (plumbing test)', 'tokens': 450}\n"}
+,{"stream_name":"stdout","time":23.20870403,"data":"\n"}
+,{"stream_name":"stdout","time":23.208723646,"data":"--- usage log rows ---\n"}
+,{"stream_name":"stdout","time":23.208726822,"data":"{'case_id': 'L1', 'step': 1, 'tool': 'check_plan', 'args': '[{\"pair\": \"t01_to_t02\", \"planner\": \"baseline\", \"changes_json\": \"{}\"}]', 'prompt_tokens': 900, 'output_tokens': 60, 'thinking_tokens': 40, 'latency_s': 0.0, 'status': 'tool_call'}\n"}
+,{"stream_name":"stdout","time":23.208731729,"data":"{'case_id': 'L1', 'step': 2, 'tool': '', 'args': '', 'prompt_tokens': 900, 'output_tokens': 60, 'thinking_tokens': 40, 'latency_s': 0.0, 'status': 'final'}\n"}
+,{"stream_name":"stdout","time":23.208734315,"data":"{'case_id': 'L1', 'step': 'critic', 'tool': '', 'args': '', 'prompt_tokens': 400, 'output_tokens': 20, 'thinking_tokens': 30, 'latency_s': 0.0, 'status': 'critic'}\n"}
+,{"stream_name":"stdout","time":23.208736896,"data":"\n"}
+,{"stream_name":"stdout","time":23.208739357,"data":"--- full trace ---\n"}
+,{"stream_name":"stdout","time":23.208741801,"data":"\n"}
+,{"stream_name":"stdout","time":23.20874472,"data":"STEP 1  tokens={'prompt': 900, 'output': 60, 'thinking': 40}  thoughts=True\n"}
+,{"stream_name":"stdout","time":23.208748755,"data":"  CALL check_plan({\"pair\": \"t01_to_t02\", \"planner\": \"baseline\", \"changes_json\": \"{}\"})\n"}
+,{"stream_name":"stdout","time":23.208752896,"data":"  RESULT: {\n"}
+,{"stream_name":"stdout","time":23.208756057,"data":" \"valid\": true,\n"}
+,{"stream_name":"stdout","time":23.208759415,"data":" \"violations\": [],\n"}
+,{"stream_name":"stdout","time":23.208762868,"data":" \"notes\": [\n"}
+,{"stream_name":"stdout","time":23.208766631,"data":"  {\n"}
+,{"stream_name":"stdout","time":23.208769992,"data":"   \"rule\": \"max_key_clash\",\n"}
+,{"stream_name":"stdout","time":23.208774112,"data":"   \"message\": \"max_key_clash: not enforced in v0\"\n"}
+,{"stream_name":"stdout","time":23.208777981,"data":"  }\n"}
+,{"stream_name":"stdout","time":23.208781216,"data":" ],\n"}
+,{"stream_name":"stdout","time":23.208784779,"data":" \"change_errors\": []\n"}
+,{"stream_name":"stdout","time":23.20878857,"data":"}\n"}
+,{"stream_name":"stdout","time":23.20879182,"data":"\n"}
+,{"stream_name":"stdout","time":23.208795649,"data":"STEP 2  tokens={'prompt': 900, 'output': 60, 'thinking': 40}  thoughts=True\n"}
+,{"stream_name":"stdout","time":23.208799424,"data":"  model text: ```json\n"}
+,{"stream_name":"stdout","time":23.208803132,"data":"{\"legal\": true, \"rules\": [], \"explanation\": \"No rule is broken.\", \"clarification\": null, \"notes\": [\"max_key_clash: not enforced in v0\"]}\n"}
+,{"stream_name":"stdout","time":23.208807854,"data":"```\n"}
+,{"stream_name":"stdout","time":23.245679975,"data":"saved 15 rows to results.csv  (mode: mock)\n"}
+,{"stream_name":"stderr","time":27.037155851,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":27.03719966,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":27.24525615,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":27.245284777,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":28.164623395,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":28.282304559,"data":"[NbConvertApp] Writing 175566 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":31.580034048,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":32.671502006,"data":"[NbConvertApp] Writing 747076 bytes to __results__.html\n"}
+]

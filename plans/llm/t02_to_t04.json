@@ -1,0 +1,110 @@
+{
+  "schema_version": "1",
+  "planner": "llm",
+  "fallback": false,
+  "rationale": "Start from outgoing bar 32 during its steady, bass-active section and bring in incoming bar 86, where vocals are absent. Keep the outgoing bass until transition bar 11, when incoming bar 97 begins its sustained bass, avoiding a low-end hole; both tracks share E major and are within the tempo limits.",
+  "pair": "t02_to_t04",
+  "llm_decision": {
+    "outgoing_cue_downbeat": 32,
+    "incoming_cue_downbeat": 86,
+    "length_bars": 16,
+    "bass_swap_bar": 11,
+    "vocal_handover_bar": 0
+  },
+  "outgoing": {
+    "track_id": "t02",
+    "wav": "data/tracks_wav/Song2.wav",
+    "bpm": 128.0147,
+    "bar_seconds": 1.874785,
+    "tempo_method": "local_least_squares_fit",
+    "tempo_fit": {
+      "window_start_s": 45.14,
+      "window_end_s": 90.14,
+      "n_downbeats": 25,
+      "residual_std_ms": 6.4,
+      "residual_max_ms": 13.12,
+      "coarse_bpm_8beat_median": 127.6596,
+      "bpm_difference_from_coarse": 0.3551
+    },
+    "key": null,
+    "cue_s": 60.14,
+    "cue_downbeat_index": 32,
+    "level_gain": 0.9111,
+    "lufs": -7.48
+  },
+  "incoming": {
+    "track_id": "t04",
+    "wav": "data/tracks_wav/Song4.wav",
+    "bpm": 125.9761,
+    "bar_seconds": 1.905123,
+    "tempo_method": "local_least_squares_fit",
+    "tempo_fit": {
+      "window_start_s": 139.38,
+      "window_end_s": 185.1,
+      "n_downbeats": 25,
+      "residual_std_ms": 5.85,
+      "residual_max_ms": 10.05,
+      "coarse_bpm_8beat_median": 126.3158,
+      "bpm_difference_from_coarse": -0.3397
+    },
+    "key": null,
+    "cue_s": 139.38,
+    "cue_downbeat_index": 86,
+    "level_gain": 1.0,
+    "lufs": -8.29,
+    "time_stretch_ratio": 1.016182
+  },
+  "transition": {
+    "length_bars": 16,
+    "lead_in_bars": 8,
+    "lead_out_bars": 8,
+    "bar_seconds": 1.874785,
+    "length_seconds": 29.997,
+    "tempo_gap_pct": 1.592
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [16, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [16, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [11.0, 1.0],
+        [11.0, 0.0],
+        [16, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [0.0, 0.0],
+        [16, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [16, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [16, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [11.0, 0.0],
+        [11.0, 1.0],
+        [16, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [0.0, 0.0],
+        [16, 1.0]
+      ]
+    }
+  },
+  "llm_attempts": 1
+}

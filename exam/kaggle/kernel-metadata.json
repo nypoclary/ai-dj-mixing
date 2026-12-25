@@ -1,0 +1,13 @@
+{
+  "id": "clarynypo/csc493-q3-referee-agent",
+  "title": "CSC493 Q3 Referee Agent",
+  "code_file": "q3_agent.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

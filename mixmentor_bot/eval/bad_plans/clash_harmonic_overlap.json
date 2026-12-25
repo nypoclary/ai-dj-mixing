@@ -1,0 +1,124 @@
+{
+  "from": "T01",
+  "to": "T09",
+  "planner": "rule-based baseline",
+  "style": "bass swap",
+  "tempo": {
+    "from_bpm": 120,
+    "to_bpm": 122,
+    "stretch_ratio": 0.9836,
+    "stretch_pct": 1.7,
+    "stretched_track": "incoming"
+  },
+  "key": {
+    "from": "8A",
+    "to": "2B",
+    "relation": "clash",
+    "level": "hard"
+  },
+  "energy": {
+    "from": 4,
+    "to": 4,
+    "delta": 0,
+    "level": "easy"
+  },
+  "start_bar_outgoing": 97,
+  "start_bar_incoming": 1,
+  "length_bars": 8,
+  "steps": [
+    {
+      "bars": [
+        1,
+        4
+      ],
+      "outgoing": {
+        "drums": [
+          1,
+          1
+        ],
+        "bass": [
+          1,
+          1
+        ],
+        "other": [
+          1,
+          1
+        ],
+        "vocals": [
+          0,
+          0
+        ]
+      },
+      "incoming": {
+        "drums": [
+          0,
+          1
+        ],
+        "bass": [
+          0,
+          0
+        ],
+        "other": [
+          0,
+          0.0
+        ],
+        "vocals": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "bars": [
+        5,
+        8
+      ],
+      "outgoing": {
+        "drums": [
+          1,
+          0
+        ],
+        "bass": [
+          0,
+          0
+        ],
+        "other": [
+          1,
+          0
+        ],
+        "vocals": [
+          0,
+          0
+        ]
+      },
+      "incoming": {
+        "drums": [
+          1,
+          1
+        ],
+        "bass": [
+          1,
+          1
+        ],
+        "other": [
+          0.0,
+          1
+        ],
+        "vocals": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "rationale": [
+    "Tempo: Sunrise Over Phra is stretched from 122 to 120 BPM (1.7%), within the 6% limit.",
+    "Key: 8A to 2B is clash (hard).",
+    "Energy: 4 to 4 (+0, gradual).",
+    "Length: 8 bars, starting at bar 97 of Morning Static, the first downbeat of its outro.",
+    "Bass swap on the downbeat of transition bar 5, so only one bass is at full level.",
+    "Neither track has vocals in the transition window.",
+    "Keys clash, so only drums overlap. Incoming bass and other enter only after the outgoing harmonic stems are removed."
+  ],
+  "_expect_fail": "Key clash: only drums overlap"
+}

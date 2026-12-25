@@ -1,0 +1,52 @@
+case_id,step,tool,args,prompt_tokens,output_tokens,thinking_tokens,latency_s,status
+L1,1,check_plan,"[{""planner"": ""baseline"", ""changes_json"": ""{}"", ""pair"": ""t01_to_t02""}]",1099,38,0,1.291,tool_call
+L1,2,,,1191,59,0,5.035,final
+L2,1,get_plan,"[{""planner"": ""baseline"", ""pair"": ""t01_to_t02""}]",1109,30,0,1.704,tool_call
+L2,2,check_plan,"[{""pair"": ""t01_to_t02"", ""changes_json"": ""{\""transition.length_bars\"": 8}"", ""planner"": ""baseline""}]",1912,47,0,4.485,tool_call
+L2,3,,,2013,41,0,5.565,final
+L3,1,get_plan,"[{""planner"": ""llm"", ""pair"": ""t02_to_t04""}]",1111,31,0,0.523,tool_call
+L3,2,check_plan,"[{""changes_json"": ""{\""gains.incoming.bass\"": [[0, 0.0], [8, 0.0], [8, 1.0], [16, 1.0]], \""gains.outgoing.bass\"": [[0, 1.0], [8, 1.0], [8, 0.0], [16, 0.0]]}"", ""pair"": ""t02_to_t04"", ""planner"": ""llm""}]",1920,121,0,6.131,tool_call
+L3,3,get_rule,"[{""rule_id"": ""max_full_gain_bass""}]",2095,24,0,4.121,tool_call
+L3,4,,,2192,56,0,3.704,final
+L4,1,get_plan,"[{""planner"": ""baseline"", ""pair"": ""t04_to_t01""}]",1119,31,0,1.325,tool_call
+L4,2,check_plan,"[{""planner"": ""baseline"", ""pair"": ""t04_to_t01"", ""changes_json"": ""{\""gains.outgoing.bass\"": [[0, 1.0], [16, 0.0]], \""gains.incoming.bass\"": [[0, 0.0], [16, 1.0]]}""}]",1926,88,0,4.332,tool_call
+L4,3,get_rule,"[{""rule_id"": ""max_full_gain_bass""}]",2068,24,0,4.693,tool_call
+L4,4,,,2165,63,0,4.031,final
+L5,1,check_plan,"[{""planner"": ""baseline"", ""pair"": ""t02_to_t04"", ""changes_json"": ""{\""outgoing.bpm\"": 128.4, \""incoming.time_stretch_ratio\"": 1.019068}""}]",1142,69,0,6.838,tool_call
+L5,2,,,1264,58,0,1.088,final
+L6,1,check_plan,"[{""planner"": ""baseline"", ""changes_json"": ""{\""outgoing.key\"": \""8A\"", \""incoming.key\"": \""2A\""}"", ""pair"": ""t01_to_t02""}]",1120,55,0,1.376,tool_call
+L6,2,,,1229,56,0,4.437,final
+I1,1,check_plan,"[{""pair"": ""t01_to_t02"", ""planner"": ""baseline"", ""changes_json"": ""{\""transition.length_bars\"": 12}""}]",1110,48,0,1.754,tool_call
+I1,2,,,1225,57,0,4.858,final
+I2,1,check_plan,"[{""pair"": ""t04_to_t01"", ""planner"": ""baseline"", ""changes_json"": ""{\""gains.outgoing.vocals\"": [[0, 1.0], [16, 1.0]]}""}]",1125,63,0,1.134,tool_call
+I2,2,,,1300,67,0,4.189,final
+I3,1,check_plan,"[{""changes_json"": ""{\""incoming.bpm\"": 120.0, \""incoming.time_stretch_ratio\"": 1.066396}"", ""pair"": ""t01_to_t02"", ""planner"": ""llm""}]",1133,69,0,1.797,tool_call
+I3,2,,,1315,64,0,5.993,final
+I4,1,check_plan,"[{""pair"": ""t01_to_t02"", ""planner"": ""baseline"", ""changes_json"": ""{\""gains.outgoing.bass\"": [[0, 1.0], [16, 1.0]], \""gains.outgoing.vocals\"": [[0, 1.0], [16, 1.0]]}""}]",1123,88,0,4.637,tool_call
+I4,2,,,1384,102,0,1.958,final
+I5,1,check_plan,"[{""pair"": ""t01_to_t02"", ""changes_json"": ""{\""transition.length_bars\"": 32}"", ""planner"": ""baseline""}]",1106,49,0,2.976,tool_call
+I5,2,,,1360,123,0,4.749,final
+I6,1,get_plan,"[{""planner"": ""baseline"", ""pair"": ""t04_to_t01""}]",1133,30,0,0.797,tool_call
+I6,2,check_plan,"[{""planner"": ""baseline"", ""changes_json"": ""{\""gains.outgoing.vocals\"": [[0, 1.0], [16, 1.0]]}"", ""pair"": ""t04_to_t01""}]",1940,63,0,8.677,tool_call
+I6,3,,,2115,61,0,4.8,final
+E1,1,check_plan,"[{""planner"": ""baseline"", ""changes_json"": ""{}"", ""pair"": ""t02_to_t04""}]",1107,38,0,2.161,tool_call
+E1,2,,,1199,79,0,3.502,final
+E2,1,check_plan,"[{""planner"": ""baseline"", ""changes_json"": ""{}"", ""pair"": ""t03_to_t01""}]",1099,38,0,0.856,tool_call
+E2,2,,,1210,42,0,6.57,final
+E3,1,check_plan,"[{""changes_json"": ""{\""outgoing.time_stretch_ratio\"": 1.02, \""incoming.time_stretch_ratio\"": 1.0}"", ""planner"": ""baseline"", ""pair"": ""t01_to_t02""}]",1120,66,0,5.42,tool_call
+E3,2,,,1227,47,0,0.906,final
+L1,critic,,,351,38,0,5.968,critic
+L2,critic,,,355,31,0,0.651,critic
+L3,critic,,,360,33,0,0.54,critic
+L4,critic,,,375,35,0,0.702,critic
+L5,critic,,,386,30,0,0.683,critic
+L6,critic,,,362,30,0,1.276,critic
+I1,critic,,,447,27,0,1.846,critic
+I2,critic,,,484,30,0,0.632,critic
+I3,critic,,,483,28,0,0.609,critic
+I4,critic,,,601,25,0,0.973,critic
+I5,critic,,,604,38,0,0.549,critic
+I6,critic,,,486,29,0,0.819,critic
+E1,critic,,,380,30,0,1.858,critic
+E2,critic,,,386,33,0,0.671,critic
+E3,critic,,,379,35,0,0.75,critic

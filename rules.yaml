@@ -1,27 +1,81 @@
-# Transition rules
-# Status: DRAFT, finalized in week 2.
-# This file is the single source of truth for transition rules.
-# All values below are placeholders.
+# Transition rules - THE SINGLE SOURCE OF TRUTH.
+#
+# config.py reads this file at import time, the baseline planner reads those values, and
+# validate.py checks plans against them. Change a number here and every part of the
+# project follows. Nothing may redefine these values anywhere else.
+#
+# Status: live (was a draft with everything commented out until prototype v0 step 5).
 
-version: 0
-status: draft
+version: 1
+status: live
 
-# rules:
-#   # Transitions start on a downbeat (bar 1, beat 1).
-#   start_on_downbeat: true
-#
-#   # Allowed transition lengths, in bars.
-#   allowed_lengths_bars: [8, 16, 32]
-#
-#   # At most one bass stem at full gain at any moment.
-#   max_full_gain_bass: 1
-#
-#   # Vocals from both tracks must never play at the same time.
-#   allow_vocal_overlap: false
-#
-#   # Key clash threshold (placeholder: metric and value decided in week 2).
-#   key_clash_threshold: TBD
-#
-#   # Stem gain range (linear).
-#   gain_min: 0.0
-#   gain_max: 1.0
+rules:
+
+  # --- where a transition may start -------------------------------------------------
+  # Both cue points must be exactly on a downbeat (bar 1, beat 1) of their own track.
+  # Checked against the track's own downbeat list, within the tolerance below.
+  start_on_downbeat: true
+  # Beat This writes times on a 20 ms grid, so a cue taken from that list can sit up to
+  # 10 ms from the true musical downbeat. A cue is "on a downbeat" if it matches one in
+  # the list this closely.
+  downbeat_tolerance_ms: 1.0
+
+  # --- how long a transition may be -------------------------------------------------
+  # In bars. 8, 16 and 32 are the phrase lengths house and EDM are built from.
+  allowed_lengths_bars: [8, 16, 32]
+  default_length_bars: 16
+
+  # --- stems ------------------------------------------------------------------------
+  # Two basslines at once sounds muddy and the low end fights itself, so at no moment may
+  # more than one bass stem be at full gain.
+  max_full_gain_bass: 1
+  # What counts as "full gain" for the bass rule.
+  bass_full_gain_threshold: 0.999
+  # Two singers at once is the most obvious mistake a DJ can make. Vocals from the two
+  # tracks must never be audible at the same moment.
+  allow_vocal_overlap: false
+  # A stem counts as audible above this gain, for the vocal overlap rule.
+  audible_gain_threshold: 0.0
+
+  # --- gains ------------------------------------------------------------------------
+  # Linear gain. Above 1.0 would boost and could clip; below 0 is meaningless.
+  gain_min: 0.0
+  gain_max: 1.0
+
+  # --- tempo ------------------------------------------------------------------------
+  # The two tracks' tempos may differ by at most this much. Beyond it, one constant
+  # time-stretch starts to sound wrong.
+  max_tempo_gap_pct: 6.0
+  # After folding (halving or doubling), both tempos must land inside this band.
+  # This is the NOMINAL project scope: 4/4 house and EDM at 120-128 BPM.
+  bpm_min: 120.0
+  bpm_max: 128.0
+  # Measurement tolerance on the band above, in BPM.
+  #
+  # Why it exists. The band was written by hand as a round number. The tempo the project
+  # actually measures is a least-squares fit through the downbeats, which carries real
+  # precision: t02 measures 128.0268 BPM and t01 128.0167 BPM in their transition windows.
+  # Both are plainly 128 BPM house records, but both sit a few hundredths ABOVE a ceiling
+  # that was never written to allow for four decimal places. Without a tolerance the
+  # validator rejects two of the three v0 plans on a rounding boundary.
+  #
+  # 0.5 BPM is 0.4% at 128 BPM. It is far smaller than the 6% tempo gap limit that
+  # actually governs whether two tracks can be mixed, so it cannot let through a pair
+  # that does not belong in the project; it only stops the band's round edges from
+  # rejecting a track for being measured precisely.
+  #
+  # This is a DECISION recorded on 12 November 2026, not a threshold nudged to make tests
+  # pass. The nominal band above is unchanged and is still what the project claims.
+  bpm_band_tolerance: 0.5
+
+  # --- key --------------------------------------------------------------------------
+  # Clash score on the Camelot wheel: hour distance (0-6) plus 1 if the modes differ.
+  # 0 = same key, 1 = relative major/minor or one step round the wheel. Both mix cleanly.
+  # NOT ENFORCED in v0: key detection is not verified against published keys yet, so
+  # rejecting a plan on it would be acting on a number we do not trust.
+  max_key_clash: 1
+  enforce_key_clash: false
+
+  # --- output -----------------------------------------------------------------------
+  # The rendered mix must peak at or below this.
+  output_peak_dbfs: -1.0

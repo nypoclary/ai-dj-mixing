@@ -4,15 +4,35 @@ Solo university project: an AI-driven DJ mixing system with LLM-based transition
 
 ## Pipeline
 1. **Input:** two owned house/EDM tracks (`data/tracks/`, listed in `data/tracks.csv`).
-2. **Separate:** Demucs splits each track into 4 stems (vocals, drums, bass, other).
-3. **Analyze:** beats, downbeats, key, structure, energy and vocal activity, saved as JSON.
-4. **Plan:** an LLM writes a JSON transition plan *(later; not built yet)*.
-5. **Render:** a deterministic renderer turns the plan and stems into a ~1 minute WAV excerpt.
+2. **Separate:** Demucs splits each track into 4 stems (vocals, drums, bass, other) *(not built yet — step 1)*.
+3. **Analyze:** beats, downbeats, key, structure, energy and vocal activity, saved as JSON *(beats and downbeats work; key, structure, energy and vocal activity not built yet — step 4)*.
+4. **Plan:** a rule-based baseline planner *(not built yet — step 2)*, then an LLM writes a JSON
+   transition plan *(not built yet — step 6, last)*.
+5. **Render:** a deterministic renderer turns the plan and stems into a ~1 minute WAV excerpt *(not built yet — step 3)*.
 
 Each stage is its own module with JSON in and JSON out.
 
 ## Status
-Week 1: environment spike. See `notes/SPIKE_NOTES.md` for versions, problems and workarounds.
+**Prototype v0.** Week 1 (environment spike) is finished: the pinned environment passes and
+beat/downbeat tracking is built, tested and QA'd on real tracks. Everything downstream is being
+built now, in this order:
+
+| Step | Stage | State |
+|---|---|---|
+| — | environment, beats, downbeats, tempo | **built** |
+| 1 | separation (`separate.py`, `separate_all.py`) | **built** |
+| 2 | tempo fit + rule-based baseline planner (`tempo.py`, `plan.py`, `planners/baseline.py`) | **built** |
+| 3 | renderer + alignment check (`render.py`, `render_plan.py`, `render_naive.py`) | **built** |
+| 4 | key, energy, vocal/bass activity, structure, feature summary | **built**; key verified against published keys (2 of 3 correct, `scripts/check_keys.py`) |
+| 5 | `rules.yaml` + validator (`validate.py`) | **built** |
+| 6 | LLM planner (last) | **built** (3 pairs planned, all valid first time) |
+
+Every unbuilt stage raises `NotImplementedError` rather than returning a fake result.
+`PROGRESS_SUMMARY.md` has the milestone status, the measured findings and the open questions.
+msaf has been dropped (`outputs/qa/msaf_qa.csv`: no clear improvement over chance).
+Structure is reported two ways: fixed 16-bar blocks as the fallback, plus boundaries
+detected from per-bar energy and bass changes and snapped to the 8-bar grid. See `notes/SPIKE_NOTES.md` for versions, problems and
+workarounds, and `PROJECT_LOG.txt` for the stage-by-stage history.
 
 ## Setup
 
@@ -108,12 +128,24 @@ Only Windows has been tested. On macOS, change the torch lines in `requirements.
 from `torch==2.14.1+cpu` / `torchaudio==2.11.0+cpu` to `torch==2.14.1` / `torchaudio==2.11.0`.
 
 ## Layout
-- `src/djmix/`: library code (one module per stage)
-- `scripts/`: command-line entry points (`check_env.py` checks the setup)
+- `src/djmix/`: library code (one module per stage).
+  Built: `config.py`, `analyze/beats.py`, `clicks.py`.
+  Also built: `audio_io.py`, `separate.py`, `render.py`, `tempo.py`, `plan.py`,
+  `validate.py`, `planners/baseline.py`, `analyze/{structure,key,energy}.py`.
+- `scripts/`: command-line entry points. Built: `check_env.py`, `convert_to_wav.py`,
+  `spike_beats.py`, `beat_qa.py`, `msaf_qa.py` (kept as evidence; msaf is dropped).
+  Also built: `separate_all.py`, `make_plan.py`, `render_plan.py`, `render_naive.py`,
+  `make_features.py`. Still a stub that raises `NotImplementedError`:
+  `spike_one_track.py` (not part of v0).
 - `data/tracks/`: your owned music (read-only, not in git)
 - `data/tracks_wav/`: converted 44.1 kHz stereo WAVs, the pipeline's input (not in git)
 - `data/cache/`: stems and features (not in git)
 - `plans/handwritten/`: hand-written plans for testing the renderer
 - `outputs/mixes/`: rendered mixes; `outputs/checks/`: click-track overlays; `outputs/qa/`: QA tables
 - `notes/SPIKE_NOTES.md`: versions, problems and workarounds
-- `rules.yaml`: transition rules (draft)
+- `rules.yaml`: transition rules — **the single source of truth**, read by `config.py`,
+  the baseline planner and the validator
+- `outputs/features/`: bar-indexed JSON feature summaries; `outputs/qa/alignment.csv`: beat drift per pair
+- `tests/`: `test_beats.py`, `test_separate.py`, `test_tempo.py`, `test_plan.py`,
+  `test_baseline.py`, `test_render.py`, `test_analyze.py`, `test_validate.py` — all passing,
+  none skipped

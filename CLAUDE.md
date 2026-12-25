@@ -3,14 +3,22 @@
 AI-driven DJ mixing system (solo university project). Two owned house/EDM tracks are
 separated into 4 stems with Demucs, analyzed (beats, downbeats, key, structure, energy,
 vocal activity), and rendered into a ~1 minute WAV excerpt from a JSON transition plan.
-An LLM will write the plans later. **Current phase: week 1 environment spike. Do not build the LLM part.**
+An LLM will write the plans later.
+
+**Current phase: prototype v0** — a thin but genuine end-to-end version of every stage, run on
+3 track pairs (t01->t02, t02->t04, t04->t01). Build order:
+1. separation, 2. tempo folding + rule-based baseline planner, 3. renderer,
+4. analysis and feature summary, 5. rules.yaml + validator, 6. LLM planner **last**.
+Never fake an output: no hard-coded LLM responses, no validator that always passes.
+Anything not built raises `NotImplementedError`.
 
 ## Safety
 - Work only inside this project folder.
 - `data/tracks/` is READ-ONLY. Never modify, move, rename or delete files there.
 - Never delete files anywhere without asking me first.
 - Never publish, upload or push anything without asking me.
-- API keys live only in environment variables. Never write a real key in any file. Never commit `.env`.
+- The LLM API key lives only in `.env` (gitignored), loaded with `python-dotenv`.
+  Never open, print, copy or commit `.env`. Never write a real key in any other file.
 
 ## Workflow
 - Do one small task at a time.
@@ -44,9 +52,17 @@ An LLM will write the plans later. **Current phase: week 1 environment spike. Do
 - Beat This always runs with `dbn=False` (the DBN option needs madmom).
 - Do not use or install madmom or the Visual Studio C++ build tools.
 - Never switch to the librosa fallback without telling me.
+- **msaf is dropped.** `outputs/qa/msaf_qa.csv` shows no clear improvement over chance
+  (fractions on the 16-bar grid 0.0-0.222 against a 0.1875 chance baseline, 6 rows).
+  Structure is fixed 16-bar blocks instead. The scipy and numpy pins stay for now.
 
 ## Project constraints
 - 4/4 house/EDM, 120–128 BPM.
 - Tempo gap between the two tracks is at most 6%.
 - Only the incoming track is time-stretched, by one constant ratio.
 - Output peak at or below -1 dBFS.
+
+## Deliberate prototype limitations (v0)
+- Only the transition regions are separated into stems: the last ~2 minutes of the outgoing
+  track and the first ~2 minutes of the incoming track. This saves CPU time.
+- Beats and downbeats still come from the full-mix WAV, not from the separated region.

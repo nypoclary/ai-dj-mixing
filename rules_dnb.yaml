@@ -1,0 +1,93 @@
+# Drum and bass profile. PROVISIONAL.
+#
+# Separate from rules.yaml, which stays the single source of truth for HOUSE.
+# djmix/dnb/profile.py reads this file. Nothing in the house pipeline reads it.
+# The "rules" section uses the same key names as rules.yaml, so the existing
+# validate.py can check a D&B plan when it is given these values.
+
+version: 1
+status: provisional
+
+rules:
+  start_on_downbeat: true
+  downbeat_tolerance_ms: 1.0
+
+  # 16 bars is 22 s and 32 bars is 44 s at 174 BPM.
+  allowed_lengths_bars: [16, 32]
+  default_length_bars: 32
+
+  # PROVISIONAL STYLE RULE: one main bassline at a time, so no double drops.
+  # Stricter than house: a bass stem counts as "up" from 5% gain, not from full gain.
+  max_full_gain_bass: 1
+  bass_full_gain_threshold: 0.05
+  allow_vocal_overlap: false
+  audible_gain_threshold: 0.0
+
+  gain_min: 0.0
+  gain_max: 1.0
+
+  max_tempo_gap_pct: 6.0
+  bpm_min: 170.0
+  bpm_max: 178.0
+  bpm_band_tolerance: 0.5
+
+  max_key_clash: 1
+  enforce_key_clash: false
+
+  output_peak_dbfs: -1.0
+
+# PROVISIONAL STYLE RULES checked by djmix/dnb/validate_dnb.py.
+style:
+  # Transitions must start AND end on a phrase line in both tracks.
+  phrase_bars: 16
+  # The bass handover must sit on a line this many bars apart, measured from the start.
+  bass_swap_multiple_bars: 8
+  allow_double_drop: false
+
+excerpt:
+  # 48 + 32 + 32 bars is about 154 s. The 48-bar lead-in (66 s) is long enough to hear the
+  # outgoing track's own drop before the mix starts, not only its breakdown.
+  lead_in_bars: 48
+  lead_out_bars: 32
+
+# Limits for grid repair. Written on 25 December 2026 BEFORE the repair step was first run
+# on dnb1 and dnb2. (An earlier exploration of the same two tracks had already been seen.)
+grid_repair:
+  # A detected downbeat "fits" if it is this close to a beat of the steady grid.
+  # A 16th note is 86 ms at 174 BPM, so 30 ms cannot be confused with the next 16th.
+  match_tolerance_ms: 30.0
+  # At least this share of all detected downbeats must fit the grid at ONE beat position.
+  min_fit_fraction: 0.80
+  # No stretch longer than this may pass without a single supporting downbeat.
+  max_unsupported_bars: 8
+  # The audio itself must hold the tempo: the onset offset from the grid, measured in
+  # 20 s windows, may move by at most this much across the track.
+  max_audio_drift_ms: 25.0
+
+beat_one:
+  # Weights of the three kinds of evidence (they add up to 1).
+  weights: {kick: 0.35, snare: 0.30, sections: 0.35}
+  # Only a clear winner is called "high" confidence. The score gap is on a 0-1 scale.
+  high_confidence_gap: 0.25
+  medium_confidence_gap: 0.10
+
+alignment:
+  # Half a 16th note at 174 BPM is 43 ms. The house search of 120 ms reaches past the
+  # neighbouring 16th and can lock onto the wrong hit.
+  max_lag_ms: 40.0
+  warn_ms: 10.0
+  fail_ms: 25.0
+
+activity:
+  # Relative to each stem's own loud bars (95th percentile), because a fixed dBFS level
+  # was tuned on the house stems.
+  bass_below_loud_db: 8.0
+  vocal_below_loud_db: 15.0
+  # A stem quieter than this is treated as silent whatever its own maximum is.
+  floor_dbfs: -45.0
+
+drop:
+  # A drop is a phrase line where the main bassline and full drums arrive together:
+  # at least this many of the next 16 bars have both, and few of the 4 bars before do.
+  min_active_bars_of_16: 12
+  max_active_bars_before: 1

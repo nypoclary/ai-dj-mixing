@@ -285,3 +285,47 @@ definition, so msaf only adds value if it is clearly above chance.
 
 ## What broke
 - See "Problems hit and fixes" above.
+
+## Exam Q3 notebook (Kaggle, Gemini) — 2026-12-15
+- Kaggle runs **Python 3.10**; the project is 3.11. The copied code in `exam/q3_agent.ipynb`
+  avoids 3.11-only features. It was tested offline in a separate **uv Python 3.10 venv** in the
+  session scratchpad (not the project `.venv`, so no project pins were touched).
+- `google-genai==2.33.0`: `%pip install` prints "you may need to restart the kernel". Not needed:
+  `google.genai` is imported for the first time in the next cell.
+- Gemini 3 models: no `temperature=0` (they are meant to run at the default). Thought parts must
+  be skipped when joining the answer text, and the model's turn must be sent back unchanged so
+  its thought signatures are kept.
+- `check_plan` takes its changes as a JSON **string**: a Gemini function schema needs fixed
+  property names, and plan paths are free-form.
+- Found while building it: `validate()` reports a 12-bar plan through `check_plan_shape`
+  (length line), so `_check_length` is never reached for it. The notebook tags that line as
+  `allowed_lengths_bars`.
+- Not tested yet: a live call to `gemini-3.5-flash-lite` (no key used here).
+- Eval section (part e): the critic call uses `response_mime_type="application/json"` with no
+  tools (supported). The agent call keeps a JSON-only instruction, because JSON mode combined
+  with function calling was not tested on this model.
+- Found while building it: one rule can produce two messages (I5 gives two `stem_span`
+  messages), so rule ids are compared de-duplicated / as a set.
+- Kaggle run, 2026-12-15 (versions 1 and 2, pushed with `kaggle kernels push`, CLI 2.2.5):
+  - The Kaggle image is **Python 3.13.18**, not 3.10 as assumed. The notebook ran fine on it.
+  - Version 2 was pushed AFTER the GOOGLE_API_KEY secret was switched on, but
+    `UserSecretsClient().get_secret()` raised **ConnectionError**, so the run fell back to the
+    mock. Likely cause (not confirmed): user secrets are not attached to versions started
+    through the API; they work in runs started from the Kaggle editor (Save Version ->
+    Save & Run All).
+  - The CLI login is in `~/.kaggle/access_token` / `credentials.json` (newer auth), not
+    `kaggle.json`. Neither file was opened; the username came from `kaggle config view`.
+- Editor run on Kaggle (secret worked, [LIVE]): every call failed with
+  `RuntimeError: Cannot send a request, as the client has been closed.`
+  Cause (reproduced offline): in google-genai 2.33.0 `genai.Client` has a `__del__` that closes
+  its HTTP client. The notebook's `RetryingClient` kept only `client.models`, so the `Client`
+  was garbage-collected at once and closed the connection under it. Fix: keep a reference to
+  the `Client` itself. The mock tests missed it because the mock has no connection to close.
+  FIXED (stage 21): `RetryingClient` now keeps `self.client`. Regression test
+  `control_real_client_stays_open_inside_wrapper` builds a real `genai.Client` (dummy key, no
+  request), forces `gc.collect()`, and checks the connection is still open; it fails on the
+  old wrapper. Grading now prints "RUN INVALID" when any case has an API error.
+- First live run with a free-tier key (stage 24): 5 cases got 429 "You exceeded your current
+  quota" after ~17 back-to-back calls; a call ~25 s later worked (per-minute limit). Workaround
+  (stage 25): MIN_CALL_INTERVAL_S = 4.5 between ANY two model calls, agent and critic. The full
+  429 text and the retry decision are now kept in the trace (e6), to see which quota it was.

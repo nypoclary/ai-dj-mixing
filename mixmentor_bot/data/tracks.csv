@@ -1,0 +1,17 @@
+id,title,artist,bpm,key,energy,genre,total_bars,intro_bars,outro_bars,vocal_bars
+T01,Morning Static,Lumen Drift,120,8A,4,deep house,128,32,32,33-64
+T02,Paper Lanterns,Kiri Sato,122,9A,5,deep house,128,32,16,17-48;81-104
+T03,Soft Circuit,Navi Echo,124,9A,5,house,128,16,32,none
+T04,Golden Hour Loop,Mae Riverside,124,9B,6,house,128,32,32,33-56;65-96
+T05,Neon Tuk Tuk,Bangkok Bass Club,126,10A,6,tech house,128,16,16,17-40;49-112
+T06,Concrete Bloom,Ostra,126,11A,7,tech house,128,32,16,97-128
+T07,Velvet Pressure,Dahlia K,128,10A,7,tech house,128,16,32,1-16;49-80
+T08,Afterglow Theory,Sol Varga,128,12A,8,tech house,128,32,32,none
+T09,Sunrise Over Phra,Lumen Drift,122,2B,4,melodic house,128,32,32,41-72
+T10,Skyline Ritual,Ostra,128,11A,8,tech house,128,32,16,65-96
+T11,Midnight Mango,Pim & The Rain,123,5B,5,house,128,16,16,9-48;65-104
+T12,Last Train Home,Nora Vale,121,8B,3,deep house,128,32,32,33-80
+T13,Iron Lotus,Hexa North,127,1A,8,tech house,128,16,16,none
+T14,Rooftop Fever,Kiri Sato,125,11B,7,house,128,32,32,1-24;57-96
+T15,Overdrive Temple,Hexa North,136,4A,9,techno (outside scope),128,16,16,none
+T16,Slow Burn Avenue,Rhymeway,110,6A,4,downtempo (outside scope),96,8,8,9-80

@@ -2,3 +2,4 @@ track_id,filename,artist,title,bpm_guess,key_guess,has_vocals,notes
 t01,Song1.mp3,Calvin Harris,Feel So Close (Extended Mix),128,,yes,vocals; 4/4
 t02,Song2.mp3,deadmau5,Fifths (Original Mix),128,,no,instrumental
 t03,Song3.mp3,deadmau5,Strobe (Club Edit),128,,no,long breakdown; check tempo by ear
+t04,Song4.mp3,Avicii,Levels,126,,yes,sampled vocal hook; long instrumental stretches; 4/4
