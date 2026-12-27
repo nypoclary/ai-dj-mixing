@@ -1,4 +1,5 @@
 """Tests for scripts/mix_two.py. The songs and the analyses are synthetic."""
+import os
 import csv
 import json
 import sys
@@ -46,7 +47,8 @@ def project(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ROOT", tmp_path)  # plans store paths inside the project
     for name in ("old", "song", "other"):
         save_wav(wavs / f"{name}.wav", np.zeros((44100, 2), np.float32), 44100)
-    paths = Paths(*(tmp_path / n for n in ("t.csv", "rolling", "llm", "mixes", "qa", "cache")))
+    paths = Paths(*(tmp_path / n for n in ("t.csv", "rolling", "llm", "mixes", "qa", "cache",
+                                          "uploads")))
     paths.tracks_csv.write_text(HEADER + "dnb1,old.wav,A,Old,0,yes,\n")
     monkeypatch.setattr(mix_two, "steady_grid", lambda *a: None)
     monkeypatch.setattr(mix_two, "play", lambda path: None)
@@ -106,6 +108,14 @@ def test_two_new_songs_are_registered_mixed_and_shown(project):
     # The second run finds everything, asks nothing and makes nothing.
     mix_two.main(files, project.paths, never)
     assert project.calls == ["baseline", "naive"] and len(rows(project)) == 3
+
+
+def test_the_artist_comes_from_the_file_name(project):
+    name = "Dimension - DJ Turn It Up.wav"
+    save_wav(project.wavs / name, np.zeros((44100, 2), np.float32), 44100)
+    mix_two.register(["dnb1", str(project.wavs / name)], project.paths.tracks_csv)
+    assert (rows(project)[1]["artist"], rows(project)[1]["title"]) == ("Dimension",
+                                                                       "DJ Turn It Up")
 
 
 def test_a_file_in_the_list_keeps_its_id(project):
@@ -272,3 +282,25 @@ def test_a_running_player_is_reused_and_a_strange_program_is_skipped(monkeypatch
         monkeypatch.setattr(mix_two, "player_has", lambda port, pair: False)
         mix_two.open_player("a_to_b", port)
     assert int(started[0][1]) > port and started[0][2:] == ["--pair", "a_to_b"]
+
+
+def test_the_note_of_a_failed_llm_run_does_not_make_a_song_used(project):
+    project.paths.llm_plans.mkdir(parents=True, exist_ok=True)
+    (project.paths.llm_plans / "dnb5_to_dnb6_dnb_llm_FALLBACK1.json").write_text("{}")
+    assert not mix_two.is_used(project.paths, "dnb5")
+    (project.paths.llm_plans / "dnb5_to_dnb6_dnb_llm.json").write_text("{}")
+    assert mix_two.is_used(project.paths, "dnb5") and mix_two.is_used(project.paths, "dnb6")
+
+
+def test_the_app_uses_the_key_in_env_and_not_an_old_one_in_windows(monkeypatch, tmp_path):
+    import uvicorn
+
+    run_app, seen = mix_two.run_app, []
+    (tmp_path / ".env").write_text("OPENAI_API_KEY=from-the-project\n")
+    monkeypatch.setattr(run_app, "ROOT", tmp_path)
+    monkeypatch.setattr(run_app, "needs_build", lambda: False)
+    monkeypatch.setenv("OPENAI_API_KEY", "old-one-in-windows")
+    monkeypatch.setattr(uvicorn, "run",
+                        lambda *a, **k: seen.append(os.environ["OPENAI_API_KEY"]))
+    run_app.main(["--no-browser", "--port", "8019"])
+    assert seen == ["from-the-project"]

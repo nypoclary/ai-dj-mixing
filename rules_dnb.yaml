@@ -56,6 +56,10 @@ excerpt:
   # 48 + 32 + 32 bars is about 154 s. The 48-bar lead-in (66 s) is long enough to hear the
   # outgoing track's own drop before the mix starts, not only its breakdown.
   lead_in_bars: 48
+  # A mix point with fewer than 48 usable bars before it gets this many instead (about 44 s).
+  # Added on 27 December 2026 after ZAAGADAN, whose drop is 42 bars into its steady part. It
+  # only changes how much of the outgoing track is heard first, not how the beats line up.
+  min_lead_in_bars: 32
   lead_out_bars: 32
 
 # Limits for grid repair. Written on 25 December 2026 BEFORE the repair step was first run
@@ -76,6 +80,23 @@ grid_repair:
   # The audio itself must hold the tempo: the onset offset from the grid, measured in
   # 20 s windows, may move by at most this much across the track.
   max_audio_drift_ms: 25.0
+
+# The second check, from the drum hits (src/djmix/dnb/drum_grid.py). Used only when the check
+# above refuses a song. Written on 27 December 2026 AFTER seeing two refused songs (Delta Heavy -
+# Ecstasy and ZAAGADAN), so those two are not an independent test of these limits.
+drum_grid:
+  # The song is measured in windows of this length, half overlapping.
+  window_s: 20.0
+  # The drums are "clear" when hits on the best beat time are this many times the average.
+  min_clearness: 2.0
+  # In a clear window the hits may sit this far from the grid (so 25 ms from side to side).
+  max_offset_ms: 12.5
+  # A quiet stretch longer than this (about 66 s) ends the steady part.
+  max_quiet_bars: 48
+  # At least this share of the beat tracker's beats must be on the grid in clear windows.
+  min_tracker_agreement: 0.70
+  # The steady part must be at least this long.
+  min_bars: 64
 
 beat_one:
   # Weights of the three kinds of evidence (they add up to 1).
@@ -104,6 +125,9 @@ drop:
   # at least this many of the next 16 bars have both, and few of the 4 bars before do.
   min_active_bars_of_16: 12
   max_active_bars_before: 1
+  # When no phrase line has a drop, the guessed phrases are probably wrong. Then the phrases
+  # start at the first place where full drums and bass arrive. A mark by hand always wins.
+  align_phrases_to_first_drop: true
 
 # Low end during the transition. PROVISIONAL. The user approved the baseline's 8-bar thin
 # build-up by ear on 25 December 2026, so that is the most allowed before a drop.

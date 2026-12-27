@@ -14,6 +14,7 @@ import copy
 import csv
 import hashlib
 import json
+import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -36,6 +37,13 @@ from djmix.separate import get_stems
 VERSIONS = ("naive", "baseline", "llm")
 PEAKS_PER_SECOND = 200
 STEM_PEAKS_PER_SECOND = 100
+# The rules and the code that analyze a song. A saved analysis is only reused while these are
+# the same. Read once at the start: a program that was started before a change still runs the
+# old code, and must not save its answers as if the new code had made them.
+ANALYZED_BY = [file_sha1(path) for path in (
+    PROFILE_FILE, *(config.ROOT / "src" / "djmix" / name for name in (
+        "dnb/analyze.py", "dnb/beat_one.py", "dnb/drum_grid.py", "dnb/grid_repair.py",
+        "analyze/energy.py", "analyze/key.py")))]
 # The name each version has in the file names. The naive mix copies the baseline's cues.
 FILE_NAMES = {"naive": "rolling_naive", "baseline": "rolling", "llm": "llm"}
 CACHE_VERSION = 1  # raise this when the cached content changes shape
@@ -54,6 +62,7 @@ class Paths:
     mixes: Path = config.MIXES_DIR / "dnb"
     qa: Path = config.QA_DIR / "dnb"
     cache: Path = config.ROOT / "data" / "cache" / "webapp"
+    uploads: Path = config.ROOT / "data" / "uploads"  # songs dropped on the page
 
     def plan(self, pair, version):
         # The naive mix has no plan of its own: it reuses the baseline's cues and length.
@@ -104,14 +113,25 @@ def list_pairs(paths):
                          if p.exists())
         plan = load_plan(plan_path)
         ids = {role: plan[role]["track_id"] for role in ("outgoing", "incoming")}
+        mixes = {v: paths.mix(name, v) for v in VERSIONS
+                 if paths.mix(name, v).exists() and paths.plan(name, v).exists()}
         pairs.append({
             "id": name,
             **{role: {"id": t, "title": tracks[t]["title"] if t in tracks else t}
                for role, t in ids.items()},
-            "versions": [v for v in VERSIONS
-                         if paths.mix(name, v).exists() and paths.plan(name, v).exists()],
+            "versions": list(mixes),
+            "lengths_s": {v: round(wav_info(mix)[0], 1) for v, mix in mixes.items()},
+            "made": max((mix.stat().st_mtime for mix in mixes.values()), default=0),
         })
     return pairs
+
+
+def download_name(pair, version):
+    """'Song A into Song B (LLM).wav', without characters that Windows refuses."""
+    label = {"naive": "Naive", "baseline": "Baseline", "llm": "LLM"}[version]
+    titles = [re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", pair[role]["title"])[:80].strip()
+              for role in ("outgoing", "incoming")]
+    return f"{titles[0]} into {titles[1]} ({label}).wav"
 
 
 def beat_one_confirmed(paths, track_id):
@@ -148,7 +168,7 @@ def track_analysis(paths, track_id, shift, phrase_start_s=None, force=False):
         return analysis
 
     return cached(paths, f"analysis_{track_id}",
-                  [file_sha1(wav), file_sha1(PROFILE_FILE), shift, phrase_start_s], compute, force)
+                  [file_sha1(wav), ANALYZED_BY, shift, phrase_start_s], compute, force)
 
 
 def sections(analysis, title):
@@ -194,12 +214,14 @@ def track_info(paths, track_id, analysis):
         "id": track_id, "title": title, "duration_s": analysis["duration_s"],
         "bpm": round(analysis["bpm"], 2),
         "key": analysis["key_estimate"],
-        "grid": {"repaired": True, "fit_fraction": report["fit_fraction"],
+        "grid": {"repaired": True, "from_drums": report.get("method") == "drum_hits",
+                 "fit_fraction": report["fit_fraction"],
                  "bars_filled_in": report["bars_filled_in"],
                  "strays_removed": report["duplicates_or_strays_removed"],
                  # Only part of the song was steady enough to use, or None for all of it.
                  "usable_s": report["usable_s"] if report["usable_fraction"] < 1 else None,
-                 "phrase_marked_s": analysis.get("phrase_start_s")},
+                 "phrase_marked_s": analysis.get("phrase_start_s"),
+                 "phrase_from_drop": analysis.get("phrases_from") == "first_drop"},
         "beat_one": {"confirmed_by_expert": beat_one_confirmed(paths, track_id),
                      "automatic_confidence": one["confidence"],
                      "manual_shift": analysis["manual_shift"]},
@@ -212,7 +234,8 @@ def track_info(paths, track_id, analysis):
 def loudest_per_step(signal, rate, per_second):
     """The loudest sample in each short step of a signal."""
     count = int(np.ceil(len(signal) / rate * per_second))
-    edges = np.round(np.arange(count) * rate / per_second).astype(int)
+    # float64: whole numbers overflow on Windows in songs longer than about 4 minutes.
+    edges = np.round(np.arange(count, dtype=np.float64) * rate / per_second).astype(int)
     return np.maximum.reduceat(np.abs(signal), edges)
 
 

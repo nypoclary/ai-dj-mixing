@@ -8,7 +8,7 @@ import pytest
 from djmix import config
 from djmix.dnb.beat_one import kick_offset_s, phrase_origin, score_positions
 from djmix.dnb.grid_repair import GridRejected, downbeats_from_beats, repair_grid
-from djmix.dnb.analyze import bar_at, find_drops
+from djmix.dnb.analyze import bar_at, drops_on_any_bar, find_drops
 from djmix.dnb.planner import choose_cues, dnb_envelopes
 from djmix.dnb.profile import PROFILE, RULES, read_tracks
 from djmix.dnb.validate_dnb import validate_dnb
@@ -314,3 +314,10 @@ def test_phrase_start_is_read_from_the_list_and_is_optional(tmp_path):
                     "a,a.wav,X,One,0,,0.08\nb,b.wav,X,Two,0,,\n")
     tracks = read_tracks(path)
     assert tracks["a"]["phrase_start_s"] == 0.08 and tracks["b"]["phrase_start_s"] is None
+
+
+def test_drops_are_found_off_the_phrase_lines_too():
+    bass = drums = [False] * 9 + [True] * 32 + [False] * 16 + [True] * 32
+    assert find_drops(bass, drums, 0) == []
+    assert drops_on_any_bar(bass, drums) == [9, 57]
+    assert drops_on_any_bar([True] * 80, [True] * 80) == []  # nothing arrives

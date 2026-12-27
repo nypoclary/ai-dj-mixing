@@ -81,6 +81,12 @@ Four more pairs with a third song (stage 43) came out differently: all four LLM 
 the baseline. The LLM chose 16 bars each time (baseline: 32), and in dnb3 to dnb2 it also moved the
 bass switch to bar 8. Whether this sounds better or worse has not been tested.
 
+Six pairs with a fourth song (stage 48): the LLM found a valid plan for five, two of them on the
+first attempt. For dnb4 to dnb2 all four attempts broke the low-end rule, although valid choices
+existed. Into dnb4, the LLM's three plans keep that rule and the baseline's three break it, but only
+the LLM was told the rule and could try again. Out of dnb4 the baseline finds no place to mix at
+all, because it needs a longer high section; the LLM made two of the three.
+
 So on the first two pairs the LLM came close to a known recipe. The model was not shown the paper, but it may have
 learned such patterns in training. With two plans this proves nothing in general.
 

@@ -1,0 +1,170 @@
+{
+  "schema_version": "1",
+  "planner": "dnb_rolling",
+  "profile": "dnb (provisional)",
+  "fallback": false,
+  "rationale": "Rolling transition, based on Vande Veire & De Bie (2018). dnb9 starts at its bar 16, 16 bars before its drop. dnb10 leaves from its bar 116. The bass switches on the drop, at transition bar 16, and dnb10 fades out over the last 16 bars.",
+  "pair": "dnb10_to_dnb9",
+  "outgoing": {
+    "track_id": "dnb10",
+    "wav": "data/tracks_wav/Mjoi - Propane.wav",
+    "bpm": 173.9952,
+    "bar_seconds": 1.379349,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 160.07507,
+    "cue_downbeat_index": 116,
+    "phrase_origin_bar": 4,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ],
+    "level_gain": 0.9188,
+    "lufs": -4.11
+  },
+  "incoming": {
+    "track_id": "dnb9",
+    "wav": "data/tracks_wav/Subsonic - Last Time.wav",
+    "bpm": 174.0,
+    "bar_seconds": 1.37931,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 22.149593,
+    "cue_downbeat_index": 16,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 1.0,
+    "lufs": -4.84,
+    "time_stretch_ratio": 1.0
+  },
+  "transition": {
+    "length_bars": 32,
+    "lead_in_bars": 48,
+    "lead_out_bars": 32,
+    "bass_swap_bar": 16,
+    "bar_seconds": 1.379349,
+    "length_seconds": 44.139,
+    "tempo_gap_pct": 0.0028
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [16, 1.0],
+        [32, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [16, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [8, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [14, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [16, 0.0],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [8, 0.7],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [16, 0.0],
+        [17, 1.0],
+        [32, 1.0]
+      ]
+    }
+  }
+}

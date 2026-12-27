@@ -83,7 +83,7 @@ export function Comparison({ versions, current, identical }: {
             <tr key={title}>
               <th scope="row">{title}</th>
               {VERSION_NAMES.map((n) => (
-                <td key={n}>{versions[n] ? value(versions[n]) : "Not available"}</td>
+                <td key={n}>{versions[n] ? value(versions[n]) : n === "llm" ? "Not made yet" : "Not available"}</td>
               ))}
             </tr>
           ))}

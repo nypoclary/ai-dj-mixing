@@ -1,5 +1,6 @@
 """Tests for the mix player's backend. The audio and plans here are synthetic."""
 import json
+from urllib.parse import unquote
 
 import numpy as np
 import pytest
@@ -57,7 +58,8 @@ def noise(seconds, level):
 def project(tmp_path, monkeypatch):
     """A small project with one pair: naive, baseline and an LLM version with a later cue."""
     paths = data.Paths(tmp_path / "tracks.csv", tmp_path / "base", tmp_path / "llm",
-                       tmp_path / "mixes", tmp_path / "qa", tmp_path / "cache")
+                       tmp_path / "mixes", tmp_path / "qa", tmp_path / "cache",
+                       tmp_path / "uploads")
     for folder in (paths.baseline_plans, paths.llm_plans, paths.mixes, paths.qa):
         folder.mkdir()
     for t in "ab":
@@ -275,3 +277,43 @@ def test_a_song_that_is_only_partly_usable_says_so(project):
     analysis["grid_report"] = {**analysis["grid_report"], "usable_fraction": 0.8,
                                "usable_s": [20.0, 90.0]}
     assert data.track_info(project, "a", analysis)["grid"]["usable_s"] == [20.0, 90.0]
+
+
+def test_a_download_gets_the_song_names_and_the_same_audio(project):
+    client = TestClient(create_app(project), base_url="http://127.0.0.1")
+    for version, label in (("naive", "Naive"), ("baseline", "Baseline"), ("llm", "LLM")):
+        answer = client.get(f"/api/mixes/a_to_b/{version}?download=true")
+        assert answer.content == project.mix("a_to_b", version).read_bytes()
+        header = answer.headers["content-disposition"]
+        assert header.startswith("attachment") and f"({label}).wav" in unquote(header)
+        assert "One into" in unquote(header)
+    assert "content-disposition" not in client.get("/api/mixes/a_to_b/llm").headers
+    project.mix("a_to_b", "llm").unlink()
+    assert client.get("/api/mixes/a_to_b/llm?download=true").status_code == 404
+
+
+def test_odd_song_names_still_give_a_valid_file_name(project):
+    text = project.tracks_csv.read_text().replace("One", "A/B: C?").replace("Two", "Ночь")
+    project.tracks_csv.write_text(text, encoding="utf-8")
+    pair = data.list_pairs(project)[0]
+    assert data.download_name(pair, "llm") == "X - AB C into X - Ночь (LLM).wav"
+    client = TestClient(create_app(project), base_url="http://127.0.0.1")
+    header = client.get("/api/mixes/a_to_b/llm?download=true").headers["content-disposition"]
+    assert "Ночь" in unquote(header)
+
+
+def test_a_long_song_gets_its_whole_waveform():
+    signal = np.zeros(300 * 44100, np.float32)  # 5 minutes
+    signal[-10] = 0.5
+    peaks = data.loudest_per_step(signal, 44100, data.PEAKS_PER_SECOND)
+    assert len(peaks) == 300 * data.PEAKS_PER_SECOND
+    assert peaks[-1] == 0.5 and peaks[:-1].max() == 0
+
+
+def test_an_analysis_made_by_other_code_is_not_reused(project, monkeypatch):
+    data.track_analysis(project, "a", 0)
+    data.track_analysis(project, "a", 0)
+    assert len(project.calls) == 1
+    monkeypatch.setattr(data, "ANALYZED_BY", ["another version"])
+    data.track_analysis(project, "a", 0)
+    assert len(project.calls) == 2

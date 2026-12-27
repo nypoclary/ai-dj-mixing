@@ -1,0 +1,186 @@
+{
+  "schema_version": "1",
+  "planner": "dnb_llm",
+  "profile": "dnb (provisional)",
+  "fallback": false,
+  "rationale": "Outgoing bar 112 starts a bass-heavy drop, giving a strong phrase-aligned transition launch. Incoming bar 0 provides a full 32-bar intro that reaches its drop at bar 32 immediately after the transition. The 32-bar mix carries the outgoing drop through the incoming build and ends just before incoming bar 32 drops. Switching at transition bar 24 leaves only incoming bars 24\u201331 without bass, an allowed eight-bar build before the bar-32 drop.",
+  "pair": "dnb1_to_dnb4",
+  "outgoing": {
+    "track_id": "dnb1",
+    "wav": "data/tracks_wav/D&B 1.wav",
+    "bpm": 173.9997,
+    "bar_seconds": 1.379313,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 154.726565,
+    "cue_downbeat_index": 112,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 1.0,
+    "lufs": -5.25
+  },
+  "incoming": {
+    "track_id": "dnb4",
+    "wav": "data/tracks_wav/D&B 4.wav",
+    "bpm": 174.0007,
+    "bar_seconds": 1.379305,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 0.082405,
+    "cue_downbeat_index": 0,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "phrase_start_s": 0.08,
+    "vocal_active_bars": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 0.7572,
+    "lufs": -2.83,
+    "time_stretch_ratio": 1.0
+  },
+  "transition": {
+    "length_bars": 32,
+    "lead_in_bars": 48,
+    "lead_out_bars": 32,
+    "bass_swap_bar": 24,
+    "bar_seconds": 1.379313,
+    "length_seconds": 44.138,
+    "tempo_gap_pct": 0.0006
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [16, 1.0],
+        [32, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [24, 1.0],
+        [24, 0.0],
+        [32, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [16, 1.0],
+        [24, 0.0],
+        [32, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [14, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [24, 0.0],
+        [24, 1.0],
+        [32, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [16, 0.7],
+        [24, 1.0],
+        [32, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [16, 0.0],
+        [17, 1.0],
+        [32, 1.0]
+      ]
+    }
+  },
+  "llm_decision": {
+    "outgoing_cue_bar": 112,
+    "incoming_cue_bar": 0,
+    "length_bars": 32,
+    "bass_switch_bar": 24,
+    "outgoing_cue_reason": "Outgoing bar 112 starts a bass-heavy drop, giving a strong phrase-aligned transition launch.",
+    "incoming_cue_reason": "Incoming bar 0 provides a full 32-bar intro that reaches its drop at bar 32 immediately after the transition.",
+    "length_reason": "The 32-bar mix carries the outgoing drop through the incoming build and ends just before incoming bar 32 drops.",
+    "bass_switch_reason": "Switching at transition bar 24 leaves only incoming bars 24\u201331 without bass, an allowed eight-bar build before the bar-32 drop."
+  },
+  "warnings": [
+    "Thin low end: dnb1 holds the bass but its main bassline is not playing in 1 of 32 transition bars (15).",
+    "Thin low end: dnb4 holds the bass but its main bassline is not playing in 8 of 32 transition bars (24, 25, 26, 27, 28, 29, 30, 31)."
+  ],
+  "llm_attempts": 2
+}

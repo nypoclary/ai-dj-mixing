@@ -270,6 +270,14 @@ def test_compare_marks_what_differs(pair):
     assert rows["Outgoing cue"] == rows["Length"] == "same"
 
 
+def test_a_pair_without_a_baseline_claims_no_comparison(pair):
+    analyses = {a["track_id"]: a for a in pair}
+    ours = make_dnb_plan(*pair, TRACKS)
+    rows = compare(ours, None, analyses)
+    assert [r[0] for r in rows] == [r[0] for r in compare(ours, ours, analyses)]
+    assert {(base, same) for _, base, _, same in rows} == {("no plan", "")}
+
+
 @pytest.fixture
 def script(pair, monkeypatch, tmp_path):
     spec = importlib.util.spec_from_file_location(
@@ -337,3 +345,25 @@ def test_script_can_plan_chosen_pairs_and_the_limit_covers_them(script, monkeypa
                                      "--pair", "dnb1", "dnb2"])
     with pytest.raises(SystemExit, match="Stopped before any call"):
         script.main()
+
+
+@pytest.mark.parametrize("cue, lead_in", [(96, 48), (48, 48), (32, 32)])
+def test_an_early_mix_point_gets_a_shorter_lead_in(pair, cue, lead_in):
+    switch = 8 if cue != 96 else 24
+    plan = expand_decision(answer(out=cue, switch=switch), *pair, TRACKS)
+    assert plan["transition"]["lead_in_bars"] == lead_in
+
+
+def test_a_mix_point_with_less_than_32_bars_before_it_is_never_offered(pair):
+    assert usable_cues(pair[0], "outgoing")[0]["bar"] == 32
+    with pytest.raises(ValueError, match="cannot be used"):
+        expand_decision(answer(out=16), *pair, TRACKS)
+
+
+def test_the_baseline_only_uses_the_shorter_lead_in_when_it_must():
+    from djmix.dnb.rolling import rolling_cues
+    incoming = analysis("b", [(48, 79)], (48,))
+    early = analysis("a", [(32, 63)], (32,))
+    both = analysis("a", [(32, 63), (96, 127)], (32, 96))
+    assert rolling_cues(early, incoming) == (32, 32)
+    assert rolling_cues(both, incoming)[0] == 96  # the later one, as before

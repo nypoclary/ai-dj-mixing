@@ -38,7 +38,7 @@ def rolling_cues(outgoing, incoming):
     """Return (outgoing cue bar, incoming cue bar). Raises ValueError if none fits."""
     fade_in = PROFILE["rolling"]["fade_in_bars"]
     length = fade_in + PROFILE["rolling"]["fade_out_bars"]
-    lead_in, lead_out = (PROFILE["excerpt"][k] for k in ("lead_in_bars", "lead_out_bars"))
+    lead_in, lead_out = (PROFILE["excerpt"][k] for k in ("min_lead_in_bars", "lead_out_bars"))
     line, origin = PROFILE["style"]["phrase_bars"], outgoing["phrase_origin_bar"]
 
     n_in = len(incoming["downbeats"]) - 1
@@ -59,7 +59,8 @@ def rolling_cues(outgoing, incoming):
             cues.append(cue)
     if not cues:
         raise ValueError(f"{outgoing['track_id']} has no high section that ends about "
-                         f"{length} bars after an allowed cue (they end at bars {ends}).")
+                         f"{length} bars after an allowed cue "
+                         f"({f'they end at bars {ends}' if ends else 'none was found'}).")
     return cues[-1], starts[0]
 
 

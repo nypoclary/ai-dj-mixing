@@ -17,6 +17,53 @@ export interface PairSummary {
   outgoing: { id: string; title: string };
   incoming: { id: string; title: string };
   versions: VersionName[];
+  lengths_s: Partial<Record<VersionName, number>>;
+  made: number; // when the newest mix file was saved, in seconds
+}
+
+// The JSON sent by src/djmix/webapp/jobs.py.
+export interface Job {
+  status: "idle" | "working" | "question" | "done" | "failed";
+  steps?: string[];
+  step?: number;
+  step_seconds?: number;
+  songs?: string[]; // first the one that plays first
+  files?: string[];
+  question?: Question | null;
+  pair?: string | null;
+  message?: string;
+  other_order?: boolean;
+  can_check?: boolean; // the beat of at least one song may still be changed
+  kind?: "mix" | "llm";
+  llm_pair?: string; // the pair an LLM version can be made for
+  detail?: string;
+  cost?: string; // of the LLM calls so far
+  llm_max_usd?: number; // above 0 when the LLM version is made too
+  llm_made?: boolean;
+  llm_problem?: string; // why there is no LLM version, while the other mixes were made
+}
+
+/** The price of an LLM version, from src/djmix/webapp/llm_job.py. */
+export interface Quote {
+  pair: string;
+  possible: boolean;
+  reason: string | null;
+  most_usd: number;
+  per_try_usd: number;
+  tries: number;
+  paid: boolean; // the plan exists, only the mix is missing
+  failed_before: boolean;
+  last_problem: string | null; // why the last mix of this pair got no LLM version
+}
+
+export interface Question {
+  number: number;
+  title: string;
+  duration_s: number;
+  bar_seconds: number;
+  drops_s: number[];
+  suggested_s?: number[]; // where full drums and bass start, when no drop was found
+  doubts: string[];
 }
 
 export interface Section {
@@ -33,9 +80,10 @@ export interface Track {
   duration_s: number;
   bpm: number;
   key: { name: string; camelot: string; runner_up: string; confidence: number };
-  grid: { repaired: boolean; fit_fraction: number; bars_filled_in: number; strays_removed: number;
+  grid: { repaired: boolean; from_drums: boolean; fit_fraction: number; bars_filled_in: number; strays_removed: number;
     usable_s: [number, number] | null; // null: the whole song
-    phrase_marked_s: number | null }; // set by hand
+    phrase_marked_s: number | null; // set by hand
+    phrase_from_drop: boolean }; // chosen by the program from the first drop
   beat_one: { confirmed_by_expert: boolean; automatic_confidence: string; manual_shift: number };
   beats: number[]; // track time; every 4th one is beat 1
   sections: Section[];

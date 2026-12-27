@@ -1,0 +1,149 @@
+{
+  "schema_version": "1",
+  "planner": "dnb_llm",
+  "profile": "dnb (provisional)",
+  "fallback": false,
+  "rationale": "Bar 96 starts the outgoing second drop, providing a strong 16-bar exit into its breakdown tail. Bar 0 starts the incoming intro with continuous bass and keeps its first drop at bar 48 outside the transition. The 16-bar mix cleanly spans outgoing bars 96\u2013111 and incoming bars 0\u201315 without an incoming bass gap. Switching at transition bar 8 changes from outgoing bar 104 to incoming bar 8, with bass present on both sides.",
+  "pair": "dnb4_to_dnb3",
+  "outgoing": {
+    "track_id": "dnb4",
+    "wav": "data/tracks_wav/D&B 4.wav",
+    "bpm": 174.0007,
+    "bar_seconds": 1.379305,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 132.495664,
+    "cue_downbeat_index": 96,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "phrase_start_s": 0.08,
+    "vocal_active_bars": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 0.7818,
+    "lufs": -2.83
+  },
+  "incoming": {
+    "track_id": "dnb3",
+    "wav": "data/tracks_wav/D&B 3.wav",
+    "bpm": 173.9929,
+    "bar_seconds": 1.379367,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 0.136254,
+    "cue_downbeat_index": 0,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "level_gain": 1.0,
+    "lufs": -4.97,
+    "time_stretch_ratio": 1.0
+  },
+  "transition": {
+    "length_bars": 16,
+    "lead_in_bars": 48,
+    "lead_out_bars": 32,
+    "bass_swap_bar": 8,
+    "bar_seconds": 1.379305,
+    "length_seconds": 22.069,
+    "tempo_gap_pct": 0.0045
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [8, 1.0],
+        [16, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [8, 1.0],
+        [8, 0.0],
+        [16, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [8, 0.0],
+        [16, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [6, 1.0],
+        [8, 0.0],
+        [16, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [8, 1.0],
+        [16, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [8, 0.0],
+        [8, 1.0],
+        [16, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [8, 1.0],
+        [16, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [8, 0.0],
+        [9, 1.0],
+        [16, 1.0]
+      ]
+    }
+  },
+  "llm_decision": {
+    "outgoing_cue_bar": 96,
+    "incoming_cue_bar": 0,
+    "length_bars": 16,
+    "bass_switch_bar": 8,
+    "outgoing_cue_reason": "Bar 96 starts the outgoing second drop, providing a strong 16-bar exit into its breakdown tail.",
+    "incoming_cue_reason": "Bar 0 starts the incoming intro with continuous bass and keeps its first drop at bar 48 outside the transition.",
+    "length_reason": "The 16-bar mix cleanly spans outgoing bars 96\u2013111 and incoming bars 0\u201315 without an incoming bass gap.",
+    "bass_switch_reason": "Switching at transition bar 8 changes from outgoing bar 104 to incoming bar 8, with bass present on both sides."
+  },
+  "warnings": [],
+  "llm_attempts": 2
+}

@@ -70,7 +70,7 @@ def usable_cues(analysis, role):
     only when the track has too few bars before or after it for the excerpt.
     """
     phrase = PROFILE["style"]["phrase_bars"]
-    lead_in = PROFILE["excerpt"]["lead_in_bars"]
+    lead_in = PROFILE["excerpt"]["min_lead_in_bars"]
     lead_out = PROFILE["excerpt"]["lead_out_bars"]
     n_bars = len(analysis["downbeats"]) - 1
     cues = []

@@ -1,0 +1,184 @@
+{
+  "schema_version": "1",
+  "planner": "dnb_llm",
+  "profile": "dnb (provisional)",
+  "fallback": false,
+  "rationale": "Bar 41 starts the outgoing drop, and the 32-bar transition ends at its next major boundary around bar 73. Bar 24 starts the incoming build, placing its drop at bar 40 exactly 16 transition bars later. Thirty-two bars spans the outgoing drop while bringing the incoming track from bar 24 through its drop and into the next section at bar 56. Switching at transition bar 16 matches incoming bar 40, so its drop begins with the incoming bass while outgoing bass covered the lead-in.",
+  "pair": "dnb7_to_dnb8",
+  "outgoing": {
+    "track_id": "dnb7",
+    "wav": "data/tracks_wav/Netsky & Andromedik - Out Of Body.wav",
+    "bpm": 173.9936,
+    "bar_seconds": 1.379361,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 56.680831,
+    "cue_downbeat_index": 41,
+    "phrase_origin_bar": 9,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 0.9224,
+    "lufs": -3.78
+  },
+  "incoming": {
+    "track_id": "dnb8",
+    "wav": "data/tracks_wav/Kanine - Bloodstream (Official Music Video).wav",
+    "bpm": 173.9958,
+    "bar_seconds": 1.379344,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 33.179212,
+    "cue_downbeat_index": 24,
+    "phrase_origin_bar": 8,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 1.0,
+    "lufs": -4.49,
+    "time_stretch_ratio": 1.0
+  },
+  "transition": {
+    "length_bars": 32,
+    "lead_in_bars": 32,
+    "lead_out_bars": 32,
+    "bass_swap_bar": 16,
+    "bar_seconds": 1.379361,
+    "length_seconds": 44.14,
+    "tempo_gap_pct": 0.0013
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [16, 1.0],
+        [32, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [16, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [8, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [14, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [16, 0.0],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [8, 0.7],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [16, 0.0],
+        [17, 1.0],
+        [32, 1.0]
+      ]
+    }
+  },
+  "llm_decision": {
+    "outgoing_cue_bar": 41,
+    "incoming_cue_bar": 24,
+    "length_bars": 32,
+    "bass_switch_bar": 16,
+    "outgoing_cue_reason": "Bar 41 starts the outgoing drop, and the 32-bar transition ends at its next major boundary around bar 73.",
+    "incoming_cue_reason": "Bar 24 starts the incoming build, placing its drop at bar 40 exactly 16 transition bars later.",
+    "length_reason": "Thirty-two bars spans the outgoing drop while bringing the incoming track from bar 24 through its drop and into the next section at bar 56.",
+    "bass_switch_reason": "Switching at transition bar 16 matches incoming bar 40, so its drop begins with the incoming bass while outgoing bass covered the lead-in."
+  },
+  "warnings": [
+    "Thin low end: dnb8 holds the bass but its main bassline is not playing in 2 of 32 transition bars (30, 31)."
+  ],
+  "llm_attempts": 1
+}

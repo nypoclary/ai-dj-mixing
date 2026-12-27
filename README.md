@@ -125,6 +125,13 @@ Runs both beat backends on every track in `data/tracks.csv`, applies automatic c
 Automatic checks cannot confirm the downbeat is on the real "1": listen to the click files.
 
 ### 9. Mix two drum and bass songs
+In the browser: run `python scripts/run_app.py`, drop two songs on the page and press "Mix them".
+It finds the beat and the drops by itself. Tick "Let me check the beat first" to check them by ear.
+Dropped songs are copied to `data/uploads/` (not in git). They are only mixed with each other.
+"Make the LLM version too (paid)" is ticked: then every mix also asks OpenAI for a plan, for at most
+$0.35 per pair. Untick it to make only the free naive and baseline mixes.
+
+Or with one command:
 ```
 python scripts/mix_two.py "data/tracks/Song A.mp3" "data/tracks/Song B.mp3"
 ```
@@ -135,20 +142,26 @@ IDs from the list work too: `python scripts/mix_two.py dnb1 dnb4`.
 It stops once for each new song so you can listen to it with clicks (high = beat 1, low = other
 beats, long beep = a new 16-bar phrase). Press Enter if it is right, or type the time of a drop,
 like `1:05.3`, to move the phrases. `--yes` skips this. Songs without one steady tempo of 170 to
-178 BPM are refused. If only the other order can be mixed, it says so. It never overwrites a mix
+178 BPM are refused. When the beat tracker gets lost, the drum hits are checked instead
+(`src/djmix/dnb/drum_grid.py`), and if the tempo changes only the steady part is used. If only the other order can be mixed, it says so. It never overwrites a mix
 and never calls the LLM.
 
 ### 10. Mix player (drum and bass)
 ```
 python scripts/run_app.py
 ```
-Opens http://127.0.0.1:8010 and compares the naive, baseline and LLM mixes of each D&B pair.
+Opens http://127.0.0.1:8010. "New mix" takes two songs (see 9). "Previous mixes" lists every saved
+pair with one row per version (naive, baseline, LLM), to open in the player or download as WAV.
 Needs Node.js 22 the first time, to build the page. The first load of a pair takes about half a
 minute while the tracks are analyzed; after that the result is cached in `data/cache/webapp/`.
 
 It shows both waveforms on one timeline, or the volume curve of every stem (key S), plus the LLM's
-saved reasons, the baseline's fixed rules, the validator's warnings and a small comparison. It makes
-no LLM calls and changes no plan or mix.
+saved reasons, the baseline's fixed rules, the validator's warnings and a small comparison. It never
+changes a saved plan or mix.
+
+"Make LLM version" is a PAID button for pairs without an LLM mix. It shows the highest price and
+calls OpenAI only after the click (up to 4 tries). It is only needed when "Mix them" made none. Song names and measured numbers are sent, never
+audio. It needs `OPENAI_API_KEY` in `.env`. Every call is logged in `outputs/qa/dnb/llm_calls.jsonl`.
 
 The pairs come from the files in `plans/dnb_*` and `outputs/mixes/dnb/`. Missing naive mixes are
 made with `python scripts/render_dnb_naive.py`.

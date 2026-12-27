@@ -112,13 +112,17 @@ function drawMarkers(
   c: CanvasRenderingContext2D, markers: Marker[], px: (t: number) => number,
   width: number, bottom: number, drop: number,
 ) {
+  // The two labels sit inside the transition, or outside it when it is too narrow for both.
+  const ends = markers.filter((m) => m.kind === "start" || m.kind === "end");
+  const needed = ends.reduce((sum, m) => sum + c.measureText(m.label).width + 12, 0);
+  const crowded = ends.length === 2 && Math.abs(px(ends[1].at) - px(ends[0].at)) < needed;
   for (const marker of markers) {
     const x = px(marker.at);
     if (x < -1 || x > width + 1) continue;
     if (marker.kind === "start" || marker.kind === "end") {
       c.fillStyle = "#6d7683";
       c.fillRect(x - 0.5, 18, 1, bottom - 18);
-      tag(c, marker.label, x, 0, width, { ink: "#e8ebef", left: marker.kind === "end" });
+      tag(c, marker.label, x, 0, width, { ink: "#e8ebef", left: (marker.kind === "end") !== crowded });
     } else if (marker.kind === "bass") {
       c.strokeStyle = "#ffffff";
       c.setLineDash([5, 4]);

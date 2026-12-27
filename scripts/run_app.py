@@ -61,6 +61,11 @@ def main(argv=None):
         build()
 
     import uvicorn
+    from dotenv import load_dotenv
+
+    # The LLM key lives only in .env. Without override=True, an OPENAI_API_KEY set in Windows
+    # wins over it, and OpenAI refuses the call (error 401) when that one is old.
+    load_dotenv(ROOT / ".env", override=True)
 
     from djmix.webapp.data import (Paths, list_pairs, pair_detail, stem_peaks,
                                    track_peaks)
@@ -85,4 +90,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="replace")  # song names may use any alphabet
     main()

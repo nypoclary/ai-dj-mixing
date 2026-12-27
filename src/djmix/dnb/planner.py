@@ -78,6 +78,13 @@ def switch_envelopes(length, switch):
     }
 
 
+def lead_in_for(cue_bar):
+    """Bars of the outgoing track before the mix: 48, or 32 when the cue is too early for 48."""
+    excerpt = PROFILE["excerpt"]
+    full = excerpt["lead_in_bars"]
+    return full if cue_bar >= full else excerpt["min_lead_in_bars"]
+
+
 def choose_cues(outgoing, incoming, length, lead_in, lead_out, phrase):
     """Return (outgoing cue bar, incoming cue bar). Raises ValueError if none fits."""
     n_in = len(incoming["downbeats"]) - 1
@@ -106,7 +113,7 @@ def make_dnb_plan(outgoing, incoming, tracks, length_bars=None):
     """The first baseline: cues from choose_cues, bass swap 8 bars before the end."""
     length = length_bars or RULES["default_length_bars"]
     out_bar, in_bar = choose_cues(outgoing, incoming, length,
-                                  PROFILE["excerpt"]["lead_in_bars"],
+                                  PROFILE["excerpt"]["min_lead_in_bars"],
                                   PROFILE["excerpt"]["lead_out_bars"],
                                   PROFILE["style"]["phrase_bars"])
     out_id, in_id = outgoing["track_id"], incoming["track_id"]
@@ -123,7 +130,7 @@ def build_plan(outgoing, incoming, tracks, out_bar, in_bar, length, swap, gains_
                planner, rationale):
     """Turn the musical choices into a full plan. Shared by the baseline and the LLM."""
     phrase = PROFILE["style"]["phrase_bars"]
-    lead_in = PROFILE["excerpt"]["lead_in_bars"]
+    lead_in = lead_in_for(out_bar)
     lead_out = PROFILE["excerpt"]["lead_out_bars"]
     out_id, in_id = outgoing["track_id"], incoming["track_id"]
 

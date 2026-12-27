@@ -34,7 +34,9 @@ def divmod_seconds(seconds):
 
 
 def compare(llm_plan, baseline_plan, analyses):
-    """Rows of (name, baseline, LLM, "same" or "different")."""
+    """Rows of (name, baseline, LLM, "same" or "different"). baseline_plan may be None."""
+    if baseline_plan is None:
+        return [(k, "no plan", value, "") for k, value in facts(llm_plan, analyses).items()]
     ours, base = facts(llm_plan, analyses), facts(baseline_plan, analyses)
     return [(k, base[k], ours[k], "same" if base[k] == ours[k] else "different")
             for k in base]

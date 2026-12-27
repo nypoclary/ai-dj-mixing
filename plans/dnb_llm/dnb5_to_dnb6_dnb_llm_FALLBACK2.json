@@ -1,0 +1,4 @@
+{
+  "fallback": true,
+  "fallback_reason": "no valid plan after 1 attempt(s), and no fallback: dnb6 has no drop with 32 bars before it and 32 after it (drops at bars [])."
+}

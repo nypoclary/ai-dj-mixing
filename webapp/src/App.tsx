@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getMix, getPair, getPairs, getPeaks, getStems } from "./api";
+import { downloadUrl, getMix, getPair, getPairs, getPeaks, getStems } from "./api";
 import type { Scene } from "./draw";
 import { Comparison, Decisions } from "./Insights";
+import LlmOffer from "./LlmOffer";
+import Mixes from "./Mixes";
+import NewMix from "./NewMix";
 import { Player } from "./player";
 import Stage from "./Stage";
 import {
@@ -21,56 +24,71 @@ const KEYS: [string, string][] = [
   ["D", "Jump to drop"], ["S", "Waveforms or stems"],
   ["↑ ↓", "Volume"], ["L", "Match loudness on or off"],
 ];
-// scripts/mix_two.py opens the page with ?pair=dnb1_to_dnb4 to show that pair first.
-const asked = new URLSearchParams(window.location.search).get("pair");
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export default function App() {
-  const [pairs, setPairs] = useState<PairSummary[] | null>(null);
-  const [pairId, setPairId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
+// The address says which screen is open, so Back, reload and links work:
+// "/" is the start screen, "/?view=mixes" the list, "/?pair=dnb1_to_dnb4" one mix.
+interface Screen { view: "new" | "mixes" | "pair"; pair: string; whole: boolean; show: VersionName | null }
+const readScreen = (): Screen => {
+  const query = new URLSearchParams(window.location.search);
+  const pair = query.get("pair") ?? "";
+  return {
+    view: pair ? "pair" : query.get("view") === "mixes" ? "mixes" : "new",
+    pair, whole: query.get("zoom") === "whole", show: VERSION_NAMES.find((v) => v === query.get("show")) ?? null,
+  };
+};
 
+export default function App() {
+  const [screen, setScreen] = useState(readScreen);
+  const go = useCallback((address: string) => {
+    window.history.pushState(null, "", address);
+    setScreen(readScreen());
+    window.scrollTo(0, 0);
+  }, []);
   useEffect(() => {
-    const stop = new AbortController();
-    setError(null);
-    getPairs(stop.signal).then((found) => {
-      setPairs(found);
-      setPairId((id) => id ?? (found.find((p) => p.id === asked)
-        ?? found.find((p) => p.versions.length) ?? found[0])?.id ?? null);
-    }).catch((e) => stop.signal.aborted || setError(message(e)));
-    return () => stop.abort();
-  }, [attempt]);
+    const back = () => setScreen(readScreen());
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
 
   return (
     <main>
       <header>
         <h1>AI DJ mix player</h1>
-        {pairs && pairs.length > 0 && (
-          <div className="directions" role="group" aria-label="Direction">
-            {pairs.map((p) => (
-              <button key={p.id} aria-pressed={p.id === pairId} onClick={() => setPairId(p.id)}>
-                <span className="out">{p.outgoing.id}</span>
-                <span className="to"> to </span>
-                <span className="in">{p.incoming.id}</span>
-              </button>
-            ))}
-          </div>
-        )}
+        <nav>
+          <button aria-current={screen.view === "new" ? "page" : undefined} onClick={() => go("/")}>New mix</button>
+          <button aria-current={screen.view === "mixes" ? "page" : undefined} onClick={() => go("/?view=mixes")}>
+            Previous mixes
+          </button>
+        </nav>
       </header>
-      {error ? (
-        <Message title="The mixes could not be loaded" text={error}
-          retry={() => setAttempt((n) => n + 1)} />
-      ) : !pairs ? (
-        <Message title="Loading" text="Looking for saved mixes." />
-      ) : !pairId ? (
-        <Message title="No mixes yet"
-          text="Make a drum and bass mix with scripts/mix_two.py, then reload this page." />
-      ) : (
-        <Mix key={pairId} pairId={pairId} />
-      )}
+      {screen.view === "new" ? <NewMix onOpen={(pair, llm) =>
+        go(`/?pair=${encodeURIComponent(pair)}${llm ? "&show=llm" : ""}`)} />
+        : screen.view === "mixes" ? <MixList onOpen={(pair, version) =>
+          go(`/?pair=${encodeURIComponent(pair)}&zoom=whole&show=${version}`)} />
+        : <Mix key={screen.pair} pairId={screen.pair} whole={screen.whole} show={screen.show}
+          onStarted={() => go("/")} />}
     </main>
   );
+}
+
+function MixList({ onOpen }: { onOpen: (pair: string, version: VersionName) => void }) {
+  const [pairs, setPairs] = useState<PairSummary[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const stop = new AbortController();
+    setError(null);
+    getPairs(stop.signal).then(setPairs)
+      .catch((e) => stop.signal.aborted || setError(message(e)));
+    return () => stop.abort();
+  }, [attempt]);
+  if (error)
+    return <Message title="The mixes could not be loaded" text={error}
+      retry={() => setAttempt((n) => n + 1)} />;
+  if (!pairs) return <Message title="Loading" text="Looking for saved mixes." />;
+  if (!pairs.length) return <Message title="No mixes yet" text="Choose New mix and drop two songs." />;
+  return <Mixes pairs={pairs} onOpen={onOpen} />;
 }
 
 function Message({ title, text, retry }: { title: string; text: string; retry?: () => void }) {
@@ -83,7 +101,9 @@ function Message({ title, text, retry }: { title: string; text: string; retry?: 
   );
 }
 
-function Mix({ pairId }: { pairId: string }) {
+function Mix({ pairId, whole, show, onStarted }: {
+  pairId: string; whole: boolean; show: VersionName | null; onStarted: () => void;
+}) {
   const [detail, setDetail] = useState<PairDetail | null>(null);
   const [peaks, setPeaks] = useState<Record<Role, Peaks> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -113,21 +133,24 @@ function Mix({ pairId }: { pairId: string }) {
     return <Message title="No audio for this direction"
       text={Object.entries(detail.missing).map(([v, why]) =>
         `${VERSION_LABEL[v as VersionName]}: ${why}`).join(" ")} />;
-  return <Deck detail={detail} peaks={peaks} />;
+  return <Deck detail={detail} peaks={peaks} whole={whole} show={show} onStarted={onStarted} />;
 }
 
 type LoadState = "loading" | "ready" | "failed";
 
-function Deck({ detail, peaks }: { detail: PairDetail; peaks: Record<Role, Peaks> }) {
+function Deck({ detail, peaks, whole, show, onStarted }: {
+  detail: PairDetail; peaks: Record<Role, Peaks>; whole: boolean; show: VersionName | null;
+  onStarted: () => void;
+}) {
   const names = VERSION_NAMES.filter((n) => detail.versions[n]);
   const [name, setName] = useState<VersionName>(
-    names.includes("baseline") ? "baseline" : names[0]);
+    show && names.includes(show) ? show : names.includes("baseline") ? "baseline" : names[0]);
   const [loads, setLoads] = useState<Partial<Record<VersionName, LoadState>>>({});
   const [playing, setPlaying] = useState(false);
   const [now, setNow] = useState(0);
   const [matched, setMatched] = useState(true);
   const [volume, setVolume] = useState(0.8);
-  const [bars, setBars] = useState<number | null>(32);
+  const [bars, setBars] = useState<number | null>(whole ? null : 32);
   const [calm, setCalm] = useState(false);
   const [lanes, setLanes] = useState(false);
   const [stems, setStems] = useState<Record<Role, StemPeaks> | null>(null);
@@ -302,7 +325,7 @@ function Deck({ detail, peaks }: { detail: PairDetail; peaks: Record<Role, Peaks
             <button key={n} aria-pressed={n === name} disabled={!names.includes(n)}
               title={detail.missing[n] ?? `Key ${i + 1}`} onClick={() => setName(n)}>
               {VERSION_LABEL[n]}
-              {!names.includes(n) ? <small>not available</small>
+              {!names.includes(n) ? <small>{n === "llm" ? "not made yet" : "not available"}</small>
                 : loads[n] === "failed" ? <small>failed</small>
                 : loads[n] !== "ready" ? <small>loading</small> : null}
             </button>
@@ -314,6 +337,7 @@ function Deck({ detail, peaks }: { detail: PairDetail; peaks: Record<Role, Peaks
           </button>
         )}
         <button className="solid" onClick={() => jump("start")}>Jump to transition</button>
+        <a className="solid" href={downloadUrl(detail.id, name)} download>Download {label}</a>
         <div className="levels">
           <label>
             <span>Volume</span>
@@ -328,6 +352,8 @@ function Deck({ detail, peaks }: { detail: PairDetail; peaks: Record<Role, Peaks
           </label>
         </div>
       </div>
+
+      {!detail.versions.llm && <LlmOffer pair={detail.id} onStarted={onStarted} />}
 
       <Decisions name={name} version={version} now={now} onSeek={seek} />
 
@@ -378,11 +404,16 @@ function TrackLine({ role, track, version, now }: {
           <b>{track.key.camelot}</b> {track.key.name}, estimate
         </span>
         <span title={`${track.grid.bars_filled_in} bars filled in, ${track.grid.strays_removed} strays removed`}>
-          Grid repaired, <b>{Math.round(track.grid.fit_fraction * 100)}%</b> fit
+          {track.grid.from_drums ? "Beat from the drums" : "Grid repaired"}, <b>{Math.round(track.grid.fit_fraction * 100)}%</b> fit
         </span>
         {track.grid.phrase_marked_s !== null && (
           <span title={`A phrase start was marked at ${track.grid.phrase_marked_s} s, because the automatic grid was wrong.`}>
             Phrases set by hand
+          </span>
+        )}
+        {track.grid.phrase_from_drop && (
+          <span title="No drop fitted the guessed phrases, so they start at the first place where full drums and bass arrive.">
+            Phrases set from the first drop
           </span>
         )}
         {track.grid.usable_s && (

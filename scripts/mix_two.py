@@ -40,7 +40,7 @@ from djmix import config
 from djmix.analyze.beats import get_beats
 from djmix.audio_io import wav_info
 from djmix.clicks import write_click_overlay
-from djmix.dnb.analyze import steady_grid
+from djmix.dnb.analyze import drops_on_any_bar, steady_grid
 from djmix.dnb.grid_repair import GridRejected
 from djmix.dnb.profile import RULES, read_tracks
 from djmix.plan import load_plan
@@ -51,6 +51,18 @@ UNKNOWN_ARTIST = "Unknown artist"
 
 class Stop(Exception):
     """This cannot go on. The message explains why in plain words."""
+
+
+class NoPlan(Stop):
+    """The baseline cannot mix this pair in this order."""
+
+    def __init__(self, a, b, reason, other_error):
+        self.reason = f"The baseline cannot mix {a} into {b}. {reason}"
+        self.other_works = other_error is None
+        other = (f"The other order works: python scripts/mix_two.py {b} {a}"
+                 if self.other_works else
+                 f"The other order does not work either: {other_error}")
+        super().__init__(f"{self.reason}\n  {other}")
 
 
 # ---------------------------------------------------------------- 1. convert
@@ -149,8 +161,11 @@ def register(names, csv_path):
             track_id = next_id([*tracks, *ids])
             print(f"Checking the beat of {wav.stem}...")
             check_steady(wav.stem, track_id, wav)
-            new.append({"track_id": track_id, "wav": wav.name, "artist": UNKNOWN_ARTIST,
-                        "title": wav.stem, "beat1_shift": "0"})
+            artist, dash, title = wav.stem.partition(" - ")  # "Artist - Title.mp3"
+            if not dash:
+                artist, title = UNKNOWN_ARTIST, wav.stem
+            new.append({"track_id": track_id, "wav": wav.name, "artist": artist,
+                        "title": title, "beat1_shift": "0"})
         ids.append(track_id)
     if new:
         change_rows(csv_path, lambda rows: rows.extend(new))
@@ -212,6 +227,12 @@ def doubts(analysis):
     return found
 
 
+def likely_drops(analysis):
+    """Times where full drums and bass start, on ANY bar. Only a hint for the listener."""
+    return [analysis["downbeats"][bar] for bar in
+            drops_on_any_bar(analysis["bass_active"], analysis["drums_active"])]
+
+
 def with_phrase_at(paths, track_id, analysis, time_s):
     """Analyze again with a phrase starting on the beat nearest to time_s.
 
@@ -235,11 +256,36 @@ def with_phrase_at(paths, track_id, analysis, time_s):
     raise Stop(f"No beat of the song is close enough to {clock(time_s)}.")
 
 
+def move_phrases(paths, track_id, analysis, time_s):
+    """with_phrase_at(), and save the correction in the song list. Returns the analysis."""
+    analysis, shift, mark = with_phrase_at(paths, track_id, analysis, time_s)
+
+    def correct(rows):
+        for row in rows:
+            if row["track_id"] == track_id:
+                row["beat1_shift"], row["phrase_start_s"] = str(shift), str(mark)
+    change_rows(paths.tracks_csv, correct)
+    return analysis
+
+
+def forget_mark(paths, track_id):
+    """Remove a song's mark from the song list and analyze it automatically again."""
+    def clear(rows):
+        for row in rows:
+            if row["track_id"] == track_id:
+                row["beat1_shift"], row["phrase_start_s"] = "0", ""
+    change_rows(paths.tracks_csv, clear)
+    return track_analysis(paths, track_id, 0, None)
+
+
 def is_used(paths, track_id):
-    """True when a saved plan uses this song. Its beat 1 must then stay as it is."""
+    """True when a saved plan uses this song. Its beat 1 must then stay as it is.
+
+    A FALLBACK file is only the note of a failed LLM run, so it does not count.
+    """
     return any(track_id in path.stem.split("_dnb_")[0].split("_to_")
                for folder in (paths.baseline_plans, paths.llm_plans)
-               for path in folder.glob("*.json"))
+               for path in folder.glob("*.json") if "_FALLBACK" not in path.stem)
 
 
 def play(path):
@@ -285,13 +331,7 @@ def confirm_by_ear(paths, track_id, analysis, title, ask=input):
                 continue
             break
         print("Moving the phrases...")
-        analysis, shift, mark = with_phrase_at(paths, track_id, analysis, time_s)
-
-        def correct(rows):
-            for row in rows:
-                if row["track_id"] == track_id:
-                    row["beat1_shift"], row["phrase_start_s"] = str(shift), str(mark)
-        change_rows(paths.tracks_csv, correct)
+        analysis = move_phrases(paths, track_id, analysis, time_s)
         first = False
 
 
@@ -317,10 +357,10 @@ def plan_or_explain(outgoing, incoming, tracks):
         a, b = outgoing["track_id"], incoming["track_id"]
         try:
             possible_plan(incoming, outgoing, tracks)
-            other = f"The other order works: python scripts/mix_two.py {b} {a}"
+            other_error = None
         except Stop as also:
-            other = f"The other order does not work either: {also}"
-        raise Stop(f"The baseline cannot mix {a} into {b}. {error}\n  {other}") from None
+            other_error = str(also)
+        raise NoPlan(a, b, error, other_error) from None
 
 
 def is_done(plan_path, mix_path, qa_path, plan):

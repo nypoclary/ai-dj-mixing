@@ -1,0 +1,182 @@
+{
+  "schema_version": "1",
+  "planner": "dnb_llm",
+  "profile": "dnb (provisional)",
+  "fallback": false,
+  "rationale": "Outgoing bar 36 starts its drop and gives a strong phrase-aligned exit. Incoming bar 16 begins its buildup, placing its drop at transition bar 16. The 32-bar blend carries through the incoming drop and ends at incoming bar 47 before its next phrase. Switching at bar 8 leaves only the allowed 8-bar bassless buildup before the incoming drop at bar 16.",
+  "pair": "dnb10_to_dnb9",
+  "outgoing": {
+    "track_id": "dnb10",
+    "wav": "data/tracks_wav/Mjoi - Propane.wav",
+    "bpm": 173.9952,
+    "bar_seconds": 1.379349,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 49.727179,
+    "cue_downbeat_index": 36,
+    "phrase_origin_bar": 4,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "level_gain": 0.9064,
+    "lufs": -3.99
+  },
+  "incoming": {
+    "track_id": "dnb9",
+    "wav": "data/tracks_wav/Subsonic - Last Time.wav",
+    "bpm": 174.0,
+    "bar_seconds": 1.37931,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 22.149593,
+    "cue_downbeat_index": 16,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 1.0,
+    "lufs": -4.84,
+    "time_stretch_ratio": 1.0
+  },
+  "transition": {
+    "length_bars": 32,
+    "lead_in_bars": 32,
+    "lead_out_bars": 32,
+    "bass_swap_bar": 8,
+    "bar_seconds": 1.379349,
+    "length_seconds": 44.139,
+    "tempo_gap_pct": 0.0028
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [16, 1.0],
+        [32, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [8, 1.0],
+        [8, 0.0],
+        [32, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [8, 0.0],
+        [32, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [14, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [8, 0.0],
+        [8, 1.0],
+        [32, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [8, 1.0],
+        [32, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [16, 0.0],
+        [17, 1.0],
+        [32, 1.0]
+      ]
+    }
+  },
+  "llm_decision": {
+    "outgoing_cue_bar": 36,
+    "incoming_cue_bar": 16,
+    "length_bars": 32,
+    "bass_switch_bar": 8,
+    "outgoing_cue_reason": "Outgoing bar 36 starts its drop and gives a strong phrase-aligned exit.",
+    "incoming_cue_reason": "Incoming bar 16 begins its buildup, placing its drop at transition bar 16.",
+    "length_reason": "The 32-bar blend carries through the incoming drop and ends at incoming bar 47 before its next phrase.",
+    "bass_switch_reason": "Switching at bar 8 leaves only the allowed 8-bar bassless buildup before the incoming drop at bar 16."
+  },
+  "warnings": [
+    "Thin low end: dnb9 holds the bass but its main bassline is not playing in 7 of 32 transition bars (8, 9, 10, 12, 14, 15, 31)."
+  ],
+  "llm_attempts": 1
+}

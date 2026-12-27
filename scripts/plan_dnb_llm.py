@@ -71,12 +71,20 @@ def estimate(analyses, tracks, pairs=PAIRS):
     return typical, most, lines
 
 
-def fallback_path(name):
+def fallback_path(name, folder=None):
     """The first free name_FALLBACK<n>.json, so a fallback never blocks a new attempt."""
-    number = 1
-    while (PLANS_DIR / f"{name}_FALLBACK{number}.json").exists():
+    folder, number = folder or PLANS_DIR, 1
+    while (folder / f"{name}_FALLBACK{number}.json").exists():
         number += 1
-    return PLANS_DIR / f"{name}_FALLBACK{number}.json"
+    return folder / f"{name}_FALLBACK{number}.json"
+
+
+def save_call(record, path=None):
+    """Add one paid call to the log, at once, so its cost is never lost."""
+    path = path or CALL_LOG
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record) + "\n")
 
 
 def make_plans(analyses, tracks, pairs=PAIRS):
@@ -87,8 +95,7 @@ def make_plans(analyses, tracks, pairs=PAIRS):
     QA_DIR.mkdir(parents=True, exist_ok=True)
 
     def log(record):
-        with CALL_LOG.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(record) + "\n")
+        save_call(record)
         cost = record["estimated_cost_usd"]
         print(f"  attempt {record['attempt']}: {record['outcome']}, {record['latency_s']} s, "
               f"{record['input_tokens']} in / {record['output_tokens']} out, "
@@ -146,7 +153,10 @@ def render_and_compare(analyses, render=True, pairs=PAIRS):
         errors, warnings = validate_dnb(plan, analyses)
         if errors:
             raise SystemExit(f"{name} is not valid: {errors}")
-        baseline = load_plan(BASELINE_DIR / f"{out_id}_to_{in_id}_dnb_rolling.json")
+        baseline_path = BASELINE_DIR / f"{out_id}_to_{in_id}_dnb_rolling.json"
+        baseline = load_plan(baseline_path) if baseline_path.exists() else None
+        if baseline is None:
+            report.append("There is no baseline plan for this pair to compare with.\n")
         rows = compare(plan, baseline, analyses)
         report += ["| | Baseline | LLM | |", "|---|---|---|---|"]
         report += [f"| {k} | {b} | {l} | {same} |" for k, b, l, same in rows]
@@ -154,7 +164,7 @@ def render_and_compare(analyses, render=True, pairs=PAIRS):
         report += [f"- {k}: {v}" for k, v in plan["llm_decision"].items() if "reason" in k]
         if not render:
             report += [""] + [f"- Baseline breaks a rule: {e}"
-                              for e in validate_dnb(baseline, analyses)[0]]
+                              for e in (validate_dnb(baseline, analyses)[0] if baseline else [])]
             continue
 
         result = render_plan(plan, out_path=MIXES_DIR / f"{name}.wav")
