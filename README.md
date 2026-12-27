@@ -1,209 +1,288 @@
-# AI DJ Mixing
+# AI DJ Mixing: drum and bass
 
-Solo university project: an AI-driven DJ mixing system with LLM-based transition planning.
-There is a house version (`rules.yaml`) and a provisional drum and bass version (`rules_dnb.yaml`).
+An app that takes two **drum and bass** songs and mixes the first into the second. An LLM decides
+where and how to mix, ordinary code checks the plan and makes the audio, and you can compare the
+result with two versions made without AI.
 
-## Pipeline
-1. **Input:** two owned tracks in `data/tracks/`, listed in `data/tracks.csv` (house) or
-   `data/dnb_tracks.csv` (drum and bass).
-2. **Separate:** Demucs splits each track into 4 stems (vocals, drums, bass, other).
-3. **Analyze:** beats, downbeats, key, structure, energy and vocal activity, saved as JSON.
-4. **Plan:** a rule-based baseline planner and an LLM each write a JSON transition plan.
-5. **Render:** a deterministic renderer turns the plan and stems into a ~1 minute WAV excerpt.
+Solo university project for CSC493 Intelligent Systems and Applications.
 
-Each stage is its own module with JSON in and JSON out.
+> **This project changed genre.** It started with house and EDM at 120-128 BPM. The finished app is
+> made **only for drum and bass (D&B) at 170-178 BPM**. It refuses house and other EDM at other
+> tempos. See [Why drum and bass?](#why-drum-and-bass)
 
-## Status
-**Prototype v0 is complete.** It was built in this order:
+## Contents
+[Why drum and bass?](#why-drum-and-bass) ·
+[Which songs work](#which-songs-work) ·
+[How it works](#how-it-works) ·
+[Three versions](#three-versions-of-every-mix) ·
+[Mixing rules](#the-drum-and-bass-rules) ·
+[Results](#results-so-far) ·
+[Limits](#limits) ·
+[Setup](#setup) ·
+[Using the app](#using-the-app) ·
+[The earlier house version](#the-earlier-house-version) ·
+[Files](#files)
 
-| Step | Stage | State |
+## Why drum and bass?
+
+The first plan, shown in the progress slides of 12 November 2026, was house and EDM. Drum and bass
+was listed there as **out of scope**, because its rhythm is harder for a computer to follow. The
+focus changed on 25 December 2026.
+
+**The reason: knowledge.** Drum and bass is the genre I know, and the friends who judge the mixes know
+it best. Only listeners can say if a mix sounds good, so the project needs a genre that its
+listeners really understand.
+
+What changed with it:
+
+| | First plan (house / EDM) | The app now (drum and bass) |
 |---|---|---|
-| — | environment, beats, downbeats, tempo | **built** |
-| 1 | separation (`separate.py`, `separate_all.py`) | **built** |
-| 2 | tempo fit + rule-based baseline planner (`tempo.py`, `plan.py`, `planners/baseline.py`) | **built** |
-| 3 | renderer + alignment check (`render.py`, `render_plan.py`, `render_naive.py`) | **built** |
-| 4 | key, energy, vocal/bass activity, structure, feature summary | **built**; key verified against published keys (2 of 3 correct, `scripts/check_keys.py`) |
-| 5 | `rules.yaml` + validator (`validate.py`) | **built** |
-| 6 | LLM planner (last) | **built** (3 pairs planned, all valid first time) |
-| D&B | separate drum and bass version (`src/djmix/dnb/`), baseline and LLM planner | **built**, rules provisional |
-| App | local mix player (`src/djmix/webapp/`, `webapp/`) | **built** (no uploads or listening test) |
+| Tempo | 120-128 BPM | **170-178 BPM** |
+| Drum and bass | Out of scope | **The only genre** |
+| Finding the beat | The beat tracker's result | The tracker often switches between 87 and 174 BPM on D&B, so the beat grid is **repaired**, or found from the **drum hits** |
+| What a mix is built around | A 16-bar blend | The **drop**, where full drums and bassline arrive together |
+| Length of a transition | Usually 16 bars | 16 or 32 bars |
+| Length of a mix | About 1 minute | Up to about 2.5 minutes, so you hear the songs before and after the mix |
+| Stem separation | Only around the transition | The whole song |
+| What the LLM decides | 6 things in one answer | 4 choices, each with its own reason |
+| Rule-based baseline | My own rules | Based on a **published D&B method** (Vande Veire & De Bie, 2018) |
+| Interface | Planned | **Built:** drop two songs on a page, then listen and compare |
 
-Every unbuilt stage raises `NotImplementedError` rather than returning a fake result.
-`PROGRESS_SUMMARY.md` has the milestone status, the measured findings and the open questions.
-msaf has been dropped (`outputs/qa/msaf_qa.csv`: no clear improvement over chance).
-Structure is reported two ways: fixed 16-bar blocks as the fallback, plus boundaries
-detected from per-bar energy and bass changes and snapped to the 8-bar grid. See `notes/SPIKE_NOTES.md` for versions, problems and
-workarounds, and `PROJECT_LOG.txt` for the stage-by-stage history.
+What stayed the same: the goal (a mixing decision you can **see and check**, not a hidden step), the
+steps split, analyze, plan, check and render, and only the incoming song being stretched to match.
+
+## Which songs work
+
+A song is accepted when it has:
+- drum and bass in 4/4, with **one steady tempo between 170 and 178 BPM**
+- a beat grid the program can confirm, from the beat tracker or from the drum hits
+- enough music before and after a drop
+
+If the tempo changes during a song, only the steady part is used.
+
+| Song | Result |
+|---|---|
+| Drum and bass, 170-178 BPM | Works, if it also meets the list above |
+| House and other EDM outside 170-178 BPM | **Refused**, with the reason. All 4 house songs of the first version were tested and refused |
+| Songs whose tempo keeps changing | **Refused**, or only the steady part is used |
+| Another genre that happens to be at 170-178 BPM | Not tested. The program checks tempo and beat, not genre |
+
+**The order matters.** A song can work as the first song and not as the second. The app tells you
+when only the other order works.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Two drum and bass songs] --> B[Split into 4 stems<br/>drums, bass, vocals, other]
+    B --> C[Analyze<br/>steady beat grid, beat 1, 16-bar phrases, drops]
+    C --> D[Baseline<br/>fixed rules from a paper]
+    C --> E[LLM<br/>4 choices with reasons]
+    E --> F{Rule check}
+    F -->|"rule broken: try again, up to 4 tries"| E
+    F -->|"passed"| G[Render the audio]
+    D --> G
+    D --> N[Naive<br/>same mix points, plain crossfade]
+    N --> H
+    G --> H[Compare in the player]
+```
+
+1. **Split.** Demucs separates each song into drums, bass, vocals and other.
+2. **Analyze.** Beat This finds the beats. The program turns them into one steady grid, estimates
+   beat 1, and finds the phrases, the drops, and the bars where bass, drums and vocals play.
+3. **Plan.** The LLM (`gpt-5.6-luna`) gets these numbers as text. It never hears the audio. It chooses:
+   where to leave the first song, where to enter the second, how long the transition is, and when the
+   bass switches. It gives a reason for each choice.
+4. **Check.** Ordinary code builds the full plan and checks it against the rules. If a rule is broken,
+   the LLM gets the message and tries again.
+5. **Render.** Code matches tempo and loudness and mixes the stems. The peak stays at or below -1 dBFS.
+
+Only step 3 uses an LLM. Every plan is a readable JSON file in `plans/`.
+
+## Three versions of every mix
+
+| | Naive | Baseline | LLM |
+|---|---|---|---|
+| Mix points and length | Copied from the baseline | Fixed rules | **The LLM chooses** |
+| Uses the 4 stems | No, whole songs | Yes | Yes |
+| Bass | Both basslines overlap | Switches on the drop | **The LLM chooses when** |
+| Matches the tempo | Yes | Yes | Yes |
+| Matches loudness | No | Yes | Yes |
+
+- **Naive against baseline** shows what stems, a bass switch and loudness matching add.
+- **Baseline against LLM** shows if the LLM decides better than fixed rules.
+
+The **baseline** follows the "rolling transition": the new song starts 16 bars before one of its drops,
+the bass switches on that drop, and the old song fades out over the next 16 bars. The LLM is never
+shown the baseline's plan.
+
+## The drum and bass rules
+
+All of them are in [`rules_dnb.yaml`](rules_dnb.yaml). They are still marked provisional there.
+
+- Transitions start and end on a 16-bar line in both songs, and last 16 or 32 bars.
+- Only one bassline at a time, so no double drops. This is a simplification: real D&B DJs use them.
+- The bass switches on an 8-bar line, counted from the start of the transition.
+- Vocals of the two songs never overlap.
+- At most 8 bars without a bassline as a build-up to the drop, and at most 2 bars anywhere else.
+- At most 6% difference in tempo. Only the incoming song is stretched, by one constant amount.
+
+The baseline may break the low-end rule, because the paper has no such rule. The mix is then still
+made, and the player shows which rule was broken. [`notes/REFERENCES.md`](notes/REFERENCES.md)
+compares every rule with published sources.
+
+## Results so far
+
+**Blind listening (28 December 2026).** Two people who know DJing heard every pair without knowing
+which version was the LLM's.
+- They preferred the **LLM over the baseline where the grid fit is 90% or more**. The grid fit is the
+  "% fit" that the player shows for each song.
+- They said the **order of the songs** matters too.
+
+This is a promising sign, not proof: two listeners, and three pairs where both songs have a fit of 90%
+or more. The first plan was 6 to 8 listeners.
+
+**LLM plans.** The LLM has answered for 15 pairs from 8 songs. 10 plans passed every rule on the first
+try and 4 on the second. For 1 pair, all four tries broke a rule. For 1 pair (Feel The Vibration into
+Wide Awake) the LLM chose exactly the same mix as the baseline. All D&B calls together cost about
+$0.27 (an estimate from the token counts).
+
+## Limits
+
+- Only drum and bass at 170-178 BPM.
+- One transition between two songs, not a full DJ set, and not live.
+- The app says if an order **can** be mixed, not which order sounds **better**.
+- Beat 1 and the drops are found automatically and can be wrong. No expert has confirmed beat 1 yet.
+- Passing the rule check does not mean that a mix sounds good.
+- Some limits for accepting a song were adjusted after seeing songs that were refused.
+- Tested on one Windows computer without a graphics card.
 
 ## Setup
 
-Tested on **Windows 11, Python 3.11, CPU only**. All commands run from the project folder.
+Tested on **Windows 11, Python 3.11, CPU only**. Run all commands from the project folder.
 
-### 1. Install the system programs (once per computer)
+### 1. Install the programs (once per computer)
 
 | Program | Why | How (Windows) |
 |---|---|---|
-| Python 3.11 | the pinned versions were tested on 3.11 only (msaf needs old numpy/scipy) | [python.org](https://www.python.org/downloads/) 3.11.x installer, **or** `uv python install 3.11` if you use [uv](https://docs.astral.sh/uv/) |
-| ffmpeg | convert other formats (e.g. M4A) to WAV; librosa decoding fallback | `winget install Gyan.FFmpeg` or `choco install ffmpeg` |
-| git | clone the repo | `winget install Git.Git` |
+| Python 3.11 | The pinned versions were tested on 3.11 only | [python.org](https://www.python.org/downloads/) 3.11.x, or `uv python install 3.11` |
+| ffmpeg | Converts songs to WAV | `winget install Gyan.FFmpeg` |
+| Node.js 22 | Builds the app's page the first time | [nodejs.org](https://nodejs.org/en/download) 22.x, or `winget install OpenJS.NodeJS.22` |
+| git | Copies the repository | `winget install Git.Git` |
 
-Not needed:
-- **No C++ compiler / Visual Studio Build Tools.** Beat tracking uses Beat This, not madmom.
-- **No Rubber Band program.** Time stretching uses `pedalboard.time_stretch`.
+A C++ compiler and the Rubber Band program are **not** needed.
 
-### 2. Create the virtual environment
-
-With the Python launcher (python.org install):
+### 2. Install the Python libraries
 ```
 py -3.11 -m venv .venv
-```
-Or with uv:
-```
-uv venv --python 3.11 --seed .venv
-```
-
-Activate it (PowerShell):
-```
 .venv\Scripts\Activate.ps1
-```
-(macOS/Linux: `source .venv/bin/activate`)
-
-### 3. Install the Python libraries
-```
 python -m pip install -r requirements.txt
 python -m pip uninstall -y enum34
 ```
-This installs exact pinned versions. torch comes from PyTorch's CPU index (set inside `requirements.txt`).
-The second line removes `enum34`, an old backport that msaf lists but does not need on Python 3.11.
-After that, `pip check` reports `msaf 0.1.80 requires enum34, which is not installed`; this is expected.
+With uv, use `uv venv --python 3.11 --seed .venv` for the first line. The last line removes an old
+package that is not needed, so `pip check` may then say that msaf misses it. That is expected.
 
-### 4. Check the environment (also downloads the beat model once)
+### 3. Check the installation
 ```
 python scripts/check_env.py
 ```
-Every row should say PASS, ending with `RESULT: PASS`. Two WARNs are expected and fine:
-`torch pair` (torch 2.14.1 with torchaudio 2.11.0 is a deliberate mismatch) and `rubberband` (not needed).
+It should end with `RESULT: PASS`. Two warnings are expected: `torch pair` (a deliberate combination)
+and `rubberband` (not needed). The first run downloads the beat model (about 78 MB).
 
-The first run needs **internet**: it downloads the Beat This model `final0` (about 78 MB) to
-`%USERPROFILE%\.cache\torch\hub\checkpoints\beat_this-final0.ckpt`. After that it works offline.
-If beat tracking is too slow on your CPU, set `BEAT_THIS_CHECKPOINT = "small0"` (about 8 MB)
-in `src/djmix/config.py`.
+### 4. Add an OpenAI key (only for the LLM version)
+Copy `.env.example` to `.env` and write your key after `OPENAI_API_KEY=`. The `.env` file is never
+uploaded to git. Without a key, the naive and baseline versions still work.
 
 ### 5. Run the tests
 ```
 python -m pytest
+cd webapp
+npm ci
+npm test
 ```
+467 Python tests and 14 page tests passed on 28 December 2026. No test calls the LLM.
 
-### 6. Convert your tracks to WAV
-Put owned tracks in `data/tracks/` (MP3, M4A, FLAC, OGG or WAV), then:
-```
-python scripts/convert_to_wav.py
-```
-This writes 44.1 kHz stereo WAVs to `data/tracks_wav/` with ffmpeg and skips files already converted.
+**Not on Windows?** Not tested. On macOS, change `torch==2.14.1+cpu` and `torchaudio==2.11.0+cpu` in
+`requirements.txt` to the same versions without `+cpu`.
 
-**Rule:** Beat This, Demucs and the renderer only read the converted WAVs in `data/tracks_wav/`,
-never the original MP3 or M4A. The beat wrapper raises an error if you give it anything else.
-(soundfile can read MP3 and Beat This would fall back to it, but M4A does not load at all, so
-converting everything once keeps every stage on the same input.)
+## Using the app
 
-### 7. Try beat tracking on one track
-```
-python scripts/spike_beats.py data/tracks_wav/my_track.wav
-```
-It prints beats, downbeats and BPM, and writes a click-track overlay to `outputs/checks/`
-(loud click = downbeat, quiet click = other beat). Results are cached in `data/cache/features/`;
-add `--force` to recompute, or `--backend librosa` to try the fallback.
-
-### 8. Beat tracking QA (optional)
-```
-python scripts/beat_qa.py --force
-python scripts/msaf_qa.py
-```
-Runs both beat backends on every track in `data/tracks.csv`, applies automatic checks
-(`qa_beats`), and writes `outputs/qa/beat_qa.csv`, `outputs/qa/msaf_qa.csv`,
-`outputs/qa/listen_timestamps.txt` and click files in `outputs/checks/`.
-Automatic checks cannot confirm the downbeat is on the real "1": listen to the click files.
-
-### 9. Mix two drum and bass songs
-In the browser: run `python scripts/run_app.py`, drop two songs on the page and press "Mix them".
-It finds the beat and the drops by itself. Tick "Let me check the beat first" to check them by ear.
-Dropped songs are copied to `data/uploads/` (not in git). They are only mixed with each other.
-"Make the LLM version too (paid)" is ticked: then every mix also asks OpenAI for a plan, for at most
-$0.35 per pair. Untick it to make only the free naive and baseline mixes.
-
-Or with one command:
-```
-python scripts/mix_two.py "data/tracks/Song A.mp3" "data/tracks/Song B.mp3"
-```
-Song A plays out and song B comes in. The command converts both songs, adds new ones to
-`data/dnb_tracks.csv`, analyzes them, makes the baseline and naive mixes and opens the player.
-IDs from the list work too: `python scripts/mix_two.py dnb1 dnb4`.
-
-It stops once for each new song so you can listen to it with clicks (high = beat 1, low = other
-beats, long beep = a new 16-bar phrase). Press Enter if it is right, or type the time of a drop,
-like `1:05.3`, to move the phrases. `--yes` skips this. Songs without one steady tempo of 170 to
-178 BPM are refused. When the beat tracker gets lost, the drum hits are checked instead
-(`src/djmix/dnb/drum_grid.py`), and if the tempo changes only the steady part is used. If only the other order can be mixed, it says so. It never overwrites a mix
-and never calls the LLM.
-
-### 10. Mix player (drum and bass)
 ```
 python scripts/run_app.py
 ```
-Opens http://127.0.0.1:8010. "New mix" takes two songs (see 9). "Previous mixes" lists every saved
-pair with one row per version (naive, baseline, LLM), to open in the player or download as WAV.
-Needs Node.js 22 the first time, to build the page. The first load of a pair takes about half a
-minute while the tracks are analyzed; after that the result is cached in `data/cache/webapp/`.
+It opens http://127.0.0.1:8010 and only answers on your own computer. Stop it with Ctrl+C.
 
-It shows both waveforms on one timeline, or the volume curve of every stem (key S), plus the LLM's
-saved reasons, the baseline's fixed rules, the validator's warnings and a small comparison. It never
-changes a saved plan or mix.
+1. **Drop two drum and bass songs** on the page. The left one plays first.
+2. Press **Mix them**. A new song takes about 3 minutes to analyze the first time.
+3. **Listen and compare** the three versions in the player.
 
-"Make LLM version" is a PAID button for pairs without an LLM mix. It shows the highest price and
-calls OpenAI only after the click (up to 4 tries). It is only needed when "Mix them" made none. Song names and measured numbers are sent, never
-audio. It needs `OPENAI_API_KEY` in `.env`. Every call is logged in `outputs/qa/dnb/llm_calls.jsonl`.
+Good to know:
+- **The LLM version costs money.** It is about $0.01 per try and never more than $0.35 per pair. Untick
+  "Make the LLM version too (paid)" to leave it out. Song titles and measured numbers are sent to
+  OpenAI, **never the audio**.
+- **The beat is found automatically.** Tick "Let me check the beat first" to hear it with clicks and
+  mark a drop yourself.
+- **"No mix was made"** tells you why. Try the other order, mark the drops yourself, or use other songs.
+- **Previous mixes** lists every saved pair, to open or to download as WAV.
+- The player shows waveforms or stem volumes, the LLM's reasons, the baseline's rules and every warning.
+- Saved plans and mixes are never overwritten.
 
-The pairs come from the files in `plans/dnb_*` and `outputs/mixes/dnb/`. Missing naive mixes are
-made with `python scripts/render_dnb_naive.py`.
+Songs, stems and mixes stay on your computer and are **not in this repository**. Use music you own.
 
-If the automatic phrases of a D&B song are wrong, write a time in seconds where a 16-bar phrase
-starts in the `phrase_start_s` column of `data/dnb_tracks.csv`, like setting the beat grid by hand
-in DJ software. Then make its mixes with `scripts/make_dnb_mix.py --pair ...`.
+### From the command line
+```
+python scripts/mix_two.py "data/tracks/Song A.mp3" "data/tracks/Song B.mp3"
+```
+This makes the baseline and naive mixes and opens the player. It never calls the LLM. It plays each new
+song with clicks first; `--yes` skips that. Songs from the list work too: `python scripts/mix_two.py dnb1 dnb4`.
 
-The D&B baseline (`src/djmix/dnb/rolling.py`) is based on the "rolling transition" of Vande Veire
-& De Bie (2018), see `notes/REFERENCES.md`. It replaced the first, hand-written baseline, whose
-plans and mixes (`..._dnb_baseline`, `..._dnb_naive`) are kept but not shown in the player.
+## The earlier house version
 
-When an expert has confirmed a track's beat 1,
-write `yes` in its `beat1_confirmed` column in `data/dnb_tracks.csv`.
+The house prototype (v0, finished in November 2026) is still in this repository, because the D&B version
+was built on it and reuses its separation, renderer and basic checks. **It is not part of the app.** It
+runs only from the command line, for the house songs in `data/tracks.csv`, with its own rules in
+[`rules.yaml`](rules.yaml):
 
-### Not on Windows?
-Only Windows has been tested. On macOS, change the torch lines in `requirements.txt`
-from `torch==2.14.1+cpu` / `torchaudio==2.11.0+cpu` to `torch==2.14.1` / `torchaudio==2.11.0`.
+```
+python scripts/convert_to_wav.py        # songs in data/tracks/ to WAV
+python scripts/beat_qa.py               # find and check the beats
+python scripts/separate_all.py          # stems around the transitions
+python scripts/make_features.py --all   # measurements per bar
+python scripts/make_plan.py --all       # baseline plans
+python scripts/render_plan.py --all     # mixes from those plans
+python scripts/plan_llm.py --all        # LLM plans (paid)
+```
 
-## Layout
-- `src/djmix/`: library code (one module per stage).
-  Built: `config.py`, `analyze/beats.py`, `clicks.py`.
-  Also built: `audio_io.py`, `separate.py`, `render.py`, `tempo.py`, `plan.py`,
-  `validate.py`, `planners/baseline.py`, `analyze/{structure,key,energy}.py`.
-- `scripts/`: command-line entry points. Built: `check_env.py`, `convert_to_wav.py`,
-  `spike_beats.py`, `beat_qa.py`, `msaf_qa.py` (kept as evidence; msaf is dropped).
-  Also built: `separate_all.py`, `make_plan.py`, `render_plan.py`, `render_naive.py`,
-  `make_features.py`. Still a stub that raises `NotImplementedError`:
-  `spike_one_track.py` (not part of v0).
-- `data/tracks/`: your owned music (read-only, not in git)
-- `data/tracks_wav/`: converted 44.1 kHz stereo WAVs, the pipeline's input (not in git)
-- `data/cache/`: stems and features (not in git)
-- `plans/handwritten/`: hand-written plans for testing the renderer
-- `outputs/mixes/`: rendered mixes; `outputs/checks/`: click-track overlays; `outputs/qa/`: QA tables
-- `notes/SPIKE_NOTES.md`: versions, problems and workarounds
-- `notes/REFERENCES.md`: papers behind the DJ rules and the D&B baseline
-- `rules.yaml`: transition rules — **the single source of truth**, read by `config.py`,
-  the baseline planner and the validator
-- `outputs/features/`: bar-indexed JSON feature summaries; `outputs/qa/alignment.csv`: beat drift per pair
-- `src/djmix/dnb/`: the drum and bass version. Scripts: `make_dnb_mix.py`, `plan_dnb_llm.py`,
-  `render_dnb_naive.py`
-- `src/djmix/webapp/` and `webapp/`: the mix player's server and page. Page tests: `npm test` in `webapp/`
-- `tests/`: `test_beats.py`, `test_separate.py`, `test_tempo.py`, `test_plan.py`,
-  `test_baseline.py`, `test_render.py`, `test_analyze.py`, `test_validate.py`, `test_llm.py`,
-  `test_dnb.py`, `test_dnb_rolling.py`, `test_dnb_llm.py`, `test_dnb_naive.py`, `test_webapp.py` — all passing, none skipped
+These commands write over the saved house plans and mixes, so copy those first if you need them.
+
+It planned 3 house pairs with the LLM, all valid on the first try. Its results are in
+`PROGRESS_SUMMARY.md`. That file, `BUILD_WALKTHROUGH.md`, `AUDIT.md` and the separate `mixmentor_bot/`
+chatbot are from the house phase and **describe house, not the current app**.
+
+## Files
+
+| Where | What |
+|---|---|
+| `rules_dnb.yaml` | The drum and bass rules and limits |
+| `src/djmix/dnb/` | Drum and bass: beat grid, beat 1, drops, baseline, LLM planner, rule check |
+| `src/djmix/webapp/`, `webapp/` | The app's server (FastAPI) and page (React) |
+| `src/djmix/` | Shared steps (separation, rendering, checks) and the house version |
+| `scripts/` | Commands. D&B: `run_app.py`, `mix_two.py`, `make_dnb_mix.py`, `plan_dnb_llm.py`, `render_dnb_naive.py` |
+| `data/dnb_tracks.csv` | The list of D&B songs |
+| `plans/dnb_rolling/`, `plans/dnb_llm/` | Saved baseline and LLM plans. `FALLBACK` in a name means the LLM run failed |
+| `plans/dnb_baseline/` | Plans of the first, hand-written D&B baseline, which was replaced |
+| `tests/` | Automatic tests |
+| `PROJECT_LOG.txt` | Every stage of the project, with decisions, problems and test results |
+| `notes/` | Sources (`REFERENCES.md`) and version problems (`SPIKE_NOTES.md`) |
+| `exam/` | Separate exam work for the same course, not part of the app |
+
+Not in git: `data/tracks/`, `data/uploads/`, `data/tracks_wav/`, `data/cache/`, `outputs/` and `.env`.
+
+## Main sources
+
+- Vande Veire, L., & De Bie, T. (2018). From raw audio to a seamless mix: Creating an automated DJ system
+  for Drum and Bass. *EURASIP Journal on Audio, Speech, and Music Processing*. https://doi.org/10.1186/s13636-018-0134-8
+- Rouard, S., Massa, F., & Défossez, A. (2023). Hybrid Transformers for Music Source Separation (Demucs). ICASSP.
+- Foscarin, F., Schlüter, J., & Widmer, G. (2024). Beat This! Accurate Beat Tracking Without DBN Postprocessing. ISMIR.
+
+More sources, and what was read of each, are in [`notes/REFERENCES.md`](notes/REFERENCES.md).
