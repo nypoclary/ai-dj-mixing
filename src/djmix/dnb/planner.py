@@ -1,4 +1,7 @@
-"""Rule-based D&B planner (provisional): drop-aligned, one bassline at a time.
+"""The FIRST, hand-written D&B baseline, plus the plan parts that every planner shares.
+
+On 27 December 2026 rolling.py (based on a published method) replaced it as the baseline.
+make_dnb_plan() is kept so its saved plans and mixes can still be explained and rebuilt.
 
 The shape of every mix:
   - The incoming track's drop lands exactly where the transition ends.
@@ -43,6 +46,38 @@ def dnb_envelopes(length_bars):
     }
 
 
+def switch_envelopes(length, switch):
+    """Gain envelopes around a bass switch at any bar. Shared by the baseline and the LLM.
+
+    The outgoing melody layer is gone by the switch, and vocals hand over halfway. With
+    length 32 and switch 24 the result is identical to dnb_envelopes(32).
+    """
+    half = length // 2
+    fade = min(half, switch - 8)  # the melody layers cross between here and the switch
+
+    def tidy(points):
+        """Drop exact repeats, which mean nothing and could look like a step."""
+        return [p for i, p in enumerate(points) if i == 0 or p != points[i - 1]]
+
+    incoming_other = [[0, 0.0], [fade, 0.7], [switch, 1.0], [length, 1.0]]
+    if fade == 0:
+        incoming_other = [[0, 0.0], [switch, 1.0], [length, 1.0]]
+    return {
+        "outgoing": {
+            "drums": [[0, 1.0], [half, 1.0], [length, 0.0]],
+            "bass": tidy([[0, 1.0], [switch, 1.0], [switch, 0.0], [length, 0.0]]),
+            "other": tidy([[0, 1.0], [fade, 1.0], [switch, 0.0], [length, 0.0]]),
+            "vocals": [[0, 1.0], [half - 2, 1.0], [half, 0.0], [length, 0.0]],
+        },
+        "incoming": {
+            "drums": [[0, 0.0], [half, 1.0], [length, 1.0]],
+            "bass": tidy([[0, 0.0], [switch, 0.0], [switch, 1.0], [length, 1.0]]),
+            "other": tidy(incoming_other),
+            "vocals": [[0, 0.0], [half, 0.0], [half + 1, 1.0], [length, 1.0]],
+        },
+    }
+
+
 def choose_cues(outgoing, incoming, length, lead_in, lead_out, phrase):
     """Return (outgoing cue bar, incoming cue bar). Raises ValueError if none fits."""
     n_in = len(incoming["downbeats"]) - 1
@@ -68,7 +103,7 @@ def loudest_phrase_lufs(wav, analysis, first_bar, last_bar, phrase):
 
 
 def make_dnb_plan(outgoing, incoming, tracks, length_bars=None):
-    """The baseline plan: cues from choose_cues, bass swap 8 bars before the end."""
+    """The first baseline: cues from choose_cues, bass swap 8 bars before the end."""
     length = length_bars or RULES["default_length_bars"]
     out_bar, in_bar = choose_cues(outgoing, incoming, length,
                                   PROFILE["excerpt"]["lead_in_bars"],
@@ -124,6 +159,8 @@ def build_plan(outgoing, incoming, tracks, out_bar, in_bar, length, swap, gains_
             "beat_one_position": analysis["beat_one_position_used"],
             "beat_one_confidence": analysis["beat_one"]["confidence"],
             "beat_one_manual_shift": analysis["manual_shift"],
+            **({"phrase_start_s": analysis["phrase_start_s"]}
+               if analysis.get("phrase_start_s") is not None else {}),
             "vocal_active_bars": analysis["vocal_active"][cue_bar:cue_bar + length],
             "level_gain": round(gains[role], 4),
             "lufs": round(lufs[role], 2),

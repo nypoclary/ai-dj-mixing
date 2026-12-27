@@ -20,10 +20,13 @@ RULES = PROFILE["rules"]
 
 
 def read_tracks(path=None):
-    """Return {track_id: {"wav", "title", "beat1_shift"}} from data/dnb_tracks.csv.
+    """Return {track_id: {"wav", "title", "beat1_shift", "phrase_start_s"}}, from
+    data/dnb_tracks.csv.
 
     beat1_shift is the MANUAL correction: 0 keeps the automatic beat 1, and 1, 2 or 3
     move it that many beats later. Edit the CSV and re-run to apply it.
+    phrase_start_s is optional: the time in seconds where a 16-bar phrase starts, marked by
+    hand when the automatic answer is wrong.
     """
     path = TRACKS_CSV if path is None else path
     tracks = {}
@@ -37,5 +40,7 @@ def read_tracks(path=None):
                 "wav": config.TRACKS_WAV_DIR / row["wav"],
                 "title": f"{row['artist']} - {row['title']}",
                 "beat1_shift": shift,
+                "phrase_start_s": float(row["phrase_start_s"])
+                if row.get("phrase_start_s") else None,
             }
     return tracks

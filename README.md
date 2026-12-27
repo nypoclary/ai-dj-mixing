@@ -1,21 +1,20 @@
 # AI DJ Mixing
 
 Solo university project: an AI-driven DJ mixing system with LLM-based transition planning.
+There is a house version (`rules.yaml`) and a provisional drum and bass version (`rules_dnb.yaml`).
 
 ## Pipeline
-1. **Input:** two owned house/EDM tracks (`data/tracks/`, listed in `data/tracks.csv`).
-2. **Separate:** Demucs splits each track into 4 stems (vocals, drums, bass, other) *(not built yet — step 1)*.
-3. **Analyze:** beats, downbeats, key, structure, energy and vocal activity, saved as JSON *(beats and downbeats work; key, structure, energy and vocal activity not built yet — step 4)*.
-4. **Plan:** a rule-based baseline planner *(not built yet — step 2)*, then an LLM writes a JSON
-   transition plan *(not built yet — step 6, last)*.
-5. **Render:** a deterministic renderer turns the plan and stems into a ~1 minute WAV excerpt *(not built yet — step 3)*.
+1. **Input:** two owned tracks in `data/tracks/`, listed in `data/tracks.csv` (house) or
+   `data/dnb_tracks.csv` (drum and bass).
+2. **Separate:** Demucs splits each track into 4 stems (vocals, drums, bass, other).
+3. **Analyze:** beats, downbeats, key, structure, energy and vocal activity, saved as JSON.
+4. **Plan:** a rule-based baseline planner and an LLM each write a JSON transition plan.
+5. **Render:** a deterministic renderer turns the plan and stems into a ~1 minute WAV excerpt.
 
 Each stage is its own module with JSON in and JSON out.
 
 ## Status
-**Prototype v0.** Week 1 (environment spike) is finished: the pinned environment passes and
-beat/downbeat tracking is built, tested and QA'd on real tracks. Everything downstream is being
-built now, in this order:
+**Prototype v0 is complete.** It was built in this order:
 
 | Step | Stage | State |
 |---|---|---|
@@ -26,6 +25,8 @@ built now, in this order:
 | 4 | key, energy, vocal/bass activity, structure, feature summary | **built**; key verified against published keys (2 of 3 correct, `scripts/check_keys.py`) |
 | 5 | `rules.yaml` + validator (`validate.py`) | **built** |
 | 6 | LLM planner (last) | **built** (3 pairs planned, all valid first time) |
+| D&B | separate drum and bass version (`src/djmix/dnb/`), baseline and LLM planner | **built**, rules provisional |
+| App | local mix player (`src/djmix/webapp/`, `webapp/`) | **built** (no uploads or listening test) |
 
 Every unbuilt stage raises `NotImplementedError` rather than returning a fake result.
 `PROGRESS_SUMMARY.md` has the milestone status, the measured findings and the open questions.
@@ -123,6 +124,46 @@ Runs both beat backends on every track in `data/tracks.csv`, applies automatic c
 `outputs/qa/listen_timestamps.txt` and click files in `outputs/checks/`.
 Automatic checks cannot confirm the downbeat is on the real "1": listen to the click files.
 
+### 9. Mix two drum and bass songs
+```
+python scripts/mix_two.py "data/tracks/Song A.mp3" "data/tracks/Song B.mp3"
+```
+Song A plays out and song B comes in. The command converts both songs, adds new ones to
+`data/dnb_tracks.csv`, analyzes them, makes the baseline and naive mixes and opens the player.
+IDs from the list work too: `python scripts/mix_two.py dnb1 dnb4`.
+
+It stops once for each new song so you can listen to it with clicks (high = beat 1, low = other
+beats, long beep = a new 16-bar phrase). Press Enter if it is right, or type the time of a drop,
+like `1:05.3`, to move the phrases. `--yes` skips this. Songs without one steady tempo of 170 to
+178 BPM are refused. If only the other order can be mixed, it says so. It never overwrites a mix
+and never calls the LLM.
+
+### 10. Mix player (drum and bass)
+```
+python scripts/run_app.py
+```
+Opens http://127.0.0.1:8010 and compares the naive, baseline and LLM mixes of each D&B pair.
+Needs Node.js 22 the first time, to build the page. The first load of a pair takes about half a
+minute while the tracks are analyzed; after that the result is cached in `data/cache/webapp/`.
+
+It shows both waveforms on one timeline, or the volume curve of every stem (key S), plus the LLM's
+saved reasons, the baseline's fixed rules, the validator's warnings and a small comparison. It makes
+no LLM calls and changes no plan or mix.
+
+The pairs come from the files in `plans/dnb_*` and `outputs/mixes/dnb/`. Missing naive mixes are
+made with `python scripts/render_dnb_naive.py`.
+
+If the automatic phrases of a D&B song are wrong, write a time in seconds where a 16-bar phrase
+starts in the `phrase_start_s` column of `data/dnb_tracks.csv`, like setting the beat grid by hand
+in DJ software. Then make its mixes with `scripts/make_dnb_mix.py --pair ...`.
+
+The D&B baseline (`src/djmix/dnb/rolling.py`) is based on the "rolling transition" of Vande Veire
+& De Bie (2018), see `notes/REFERENCES.md`. It replaced the first, hand-written baseline, whose
+plans and mixes (`..._dnb_baseline`, `..._dnb_naive`) are kept but not shown in the player.
+
+When an expert has confirmed a track's beat 1,
+write `yes` in its `beat1_confirmed` column in `data/dnb_tracks.csv`.
+
 ### Not on Windows?
 Only Windows has been tested. On macOS, change the torch lines in `requirements.txt`
 from `torch==2.14.1+cpu` / `torchaudio==2.11.0+cpu` to `torch==2.14.1` / `torchaudio==2.11.0`.
@@ -143,9 +184,13 @@ from `torch==2.14.1+cpu` / `torchaudio==2.11.0+cpu` to `torch==2.14.1` / `torcha
 - `plans/handwritten/`: hand-written plans for testing the renderer
 - `outputs/mixes/`: rendered mixes; `outputs/checks/`: click-track overlays; `outputs/qa/`: QA tables
 - `notes/SPIKE_NOTES.md`: versions, problems and workarounds
+- `notes/REFERENCES.md`: papers behind the DJ rules and the D&B baseline
 - `rules.yaml`: transition rules — **the single source of truth**, read by `config.py`,
   the baseline planner and the validator
 - `outputs/features/`: bar-indexed JSON feature summaries; `outputs/qa/alignment.csv`: beat drift per pair
+- `src/djmix/dnb/`: the drum and bass version. Scripts: `make_dnb_mix.py`, `plan_dnb_llm.py`,
+  `render_dnb_naive.py`
+- `src/djmix/webapp/` and `webapp/`: the mix player's server and page. Page tests: `npm test` in `webapp/`
 - `tests/`: `test_beats.py`, `test_separate.py`, `test_tempo.py`, `test_plan.py`,
-  `test_baseline.py`, `test_render.py`, `test_analyze.py`, `test_validate.py` — all passing,
-  none skipped
+  `test_baseline.py`, `test_render.py`, `test_analyze.py`, `test_validate.py`, `test_llm.py`,
+  `test_dnb.py`, `test_dnb_rolling.py`, `test_dnb_llm.py`, `test_dnb_naive.py`, `test_webapp.py` — all passing, none skipped

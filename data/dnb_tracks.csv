@@ -1,3 +1,5 @@
-track_id,wav,artist,title,beat1_shift
-dnb1,D&B 1.wav,Kanine,Feel The Vibration,0
-dnb2,D&B 2.wav,Kanine,Wide Awake,0
+track_id,wav,artist,title,beat1_shift,beat1_confirmed,phrase_start_s
+dnb1,D&B 1.wav,Kanine,Feel The Vibration,0,,
+dnb2,D&B 2.wav,Kanine,Wide Awake,0,,
+dnb3,D&B 3.wav,Unknown artist,D&B 3,0,,
+dnb4,D&B 4.wav,Unknown artist,D&B 4,0,,0.08

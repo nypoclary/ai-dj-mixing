@@ -44,6 +44,14 @@ style:
   bass_swap_multiple_bars: 8
   allow_double_drop: false
 
+# The baseline's transition, from Vande Veire & De Bie (2018), sections 3, 4.2.3 and 4.3.
+# See notes/REFERENCES.md. Used by djmix/dnb/rolling.py.
+rolling:
+  fade_in_bars: 16
+  fade_out_bars: 16
+  # Phrases are multiples of 8 bars, so a high section may end on any 8-bar line.
+  phrase_bars: 8
+
 excerpt:
   # 48 + 32 + 32 bars is about 154 s. The 48-bar lead-in (66 s) is long enough to hear the
   # outgoing track's own drop before the mix starts, not only its breakdown.
@@ -60,6 +68,11 @@ grid_repair:
   min_fit_fraction: 0.80
   # No stretch longer than this may pass without a single supporting downbeat.
   max_unsupported_bars: 8
+  # If the whole song breaks one of the two limits above, its longest steady part is judged
+  # by the same two limits. The rest of the song gets no bars, so no mix can use it.
+  # That part must be at least this share of the song. Added on 27 December 2026, after
+  # seeing that D&B 4 only fails in its first 27 s.
+  min_usable_fraction: 0.67
   # The audio itself must hold the tempo: the onset offset from the grid, measured in
   # 20 s windows, may move by at most this much across the track.
   max_audio_drift_ms: 25.0

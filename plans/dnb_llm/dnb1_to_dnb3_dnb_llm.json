@@ -1,0 +1,148 @@
+{
+  "schema_version": "1",
+  "planner": "dnb_llm",
+  "profile": "dnb (provisional)",
+  "fallback": false,
+  "rationale": "Starting at outgoing bar 128 uses the final post-drop section and fades toward its outro by bar 143. Starting at incoming bar 32 gives a 16-bar setup into its drop at bar 48, exactly at transition end. A 16-bar transition aligns outgoing bars 128\u2013143 with incoming bars 32\u201347 before the incoming drop. The bass switches at transition bar 16, exactly when incoming bar 48 drops and its bass begins, avoiding a double drop.",
+  "pair": "dnb1_to_dnb3",
+  "outgoing": {
+    "track_id": "dnb1",
+    "wav": "data/tracks_wav/D&B 1.wav",
+    "bpm": 173.9997,
+    "bar_seconds": 1.379313,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 176.795571,
+    "cue_downbeat_index": 128,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 1.0,
+    "lufs": -5.37
+  },
+  "incoming": {
+    "track_id": "dnb3",
+    "wav": "data/tracks_wav/D&B 3.wav",
+    "bpm": 173.9929,
+    "bar_seconds": 1.379367,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 44.275991,
+    "cue_downbeat_index": 32,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 0.8645,
+    "lufs": -4.11,
+    "time_stretch_ratio": 1.0
+  },
+  "transition": {
+    "length_bars": 16,
+    "lead_in_bars": 48,
+    "lead_out_bars": 32,
+    "bass_swap_bar": 16,
+    "bar_seconds": 1.379313,
+    "length_seconds": 22.069,
+    "tempo_gap_pct": 0.0039
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [8, 1.0],
+        [16, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [16, 1.0],
+        [16, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [8, 1.0],
+        [16, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [6, 1.0],
+        [8, 0.0],
+        [16, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [8, 1.0],
+        [16, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [16, 0.0],
+        [16, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [8, 0.7],
+        [16, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [8, 0.0],
+        [9, 1.0],
+        [16, 1.0]
+      ]
+    }
+  },
+  "llm_decision": {
+    "outgoing_cue_bar": 128,
+    "incoming_cue_bar": 32,
+    "length_bars": 16,
+    "bass_switch_bar": 16,
+    "outgoing_cue_reason": "Starting at outgoing bar 128 uses the final post-drop section and fades toward its outro by bar 143.",
+    "incoming_cue_reason": "Starting at incoming bar 32 gives a 16-bar setup into its drop at bar 48, exactly at transition end.",
+    "length_reason": "A 16-bar transition aligns outgoing bars 128\u2013143 with incoming bars 32\u201347 before the incoming drop.",
+    "bass_switch_reason": "The bass switches at transition bar 16, exactly when incoming bar 48 drops and its bass begins, avoiding a double drop."
+  },
+  "warnings": [
+    "Thin low end: dnb1 holds the bass but its main bassline is not playing in 8 of 16 transition bars (8, 9, 10, 11, 12, 13, 14, 15)."
+  ],
+  "llm_attempts": 1
+}

@@ -13,7 +13,7 @@ import math
 import time
 
 from djmix import config
-from djmix.dnb.planner import build_plan, make_dnb_plan
+from djmix.dnb.planner import build_plan, make_dnb_plan, switch_envelopes
 from djmix.dnb.profile import PROFILE, RULES
 from djmix.dnb.validate_dnb import solid, validate_dnb
 from djmix.llm import (LLMUnavailable, _client, _extract_text, estimate_cost_usd,
@@ -179,38 +179,6 @@ def decision_schema(outgoing, incoming):
 
 # ---------------------------------------------------------------- decision -> plan
 
-def llm_envelopes(length, switch):
-    """Gain envelopes around the model's bass switch.
-
-    The same recipe as the baseline's: the outgoing melody layer is gone by the switch, and
-    vocals hand over halfway. With length 32 and switch 24 the two are identical.
-    """
-    half = length // 2
-    fade = min(half, switch - 8)  # the melody layers cross between here and the switch
-
-    def tidy(points):
-        """Drop exact repeats, which mean nothing and could look like a step."""
-        return [p for i, p in enumerate(points) if i == 0 or p != points[i - 1]]
-
-    incoming_other = [[0, 0.0], [fade, 0.7], [switch, 1.0], [length, 1.0]]
-    if fade == 0:
-        incoming_other = [[0, 0.0], [switch, 1.0], [length, 1.0]]
-    return {
-        "outgoing": {
-            "drums": [[0, 1.0], [half, 1.0], [length, 0.0]],
-            "bass": tidy([[0, 1.0], [switch, 1.0], [switch, 0.0], [length, 0.0]]),
-            "other": tidy([[0, 1.0], [fade, 1.0], [switch, 0.0], [length, 0.0]]),
-            "vocals": [[0, 1.0], [half - 2, 1.0], [half, 0.0], [length, 0.0]],
-        },
-        "incoming": {
-            "drums": [[0, 0.0], [half, 1.0], [length, 1.0]],
-            "bass": tidy([[0, 0.0], [switch, 0.0], [switch, 1.0], [length, 1.0]]),
-            "other": tidy(incoming_other),
-            "vocals": [[0, 0.0], [half, 0.0], [half + 1, 1.0], [length, 1.0]],
-        },
-    }
-
-
 def expand_decision(decision, outgoing, incoming, tracks):
     """Turn a decision into a full plan. Raises ValueError with messages for the retry."""
     problems = []
@@ -245,7 +213,7 @@ def expand_decision(decision, outgoing, incoming, tracks):
     reasons = {name: str(decision[name]).strip() for name in REASONS}
     plan = build_plan(outgoing, incoming, tracks, numbers["outgoing_cue_bar"],
                       numbers["incoming_cue_bar"], length, switch,
-                      llm_envelopes(length, switch), PLANNER_NAME,
+                      switch_envelopes(length, switch), PLANNER_NAME,
                       " ".join(reasons.values()))
     plan["llm_decision"] = {**numbers, **reasons}
     return plan
@@ -360,7 +328,10 @@ def plan_with_llm(outgoing, incoming, tracks, client=None, on_attempt=None):
 
 
 def _fallback(outgoing, incoming, tracks, attempts, reason):
-    """The baseline plan, clearly marked as a fallback."""
+    """The first baseline's plan, clearly marked as a fallback.
+
+    Not the rolling baseline: a fallback must pass every rule, and that one may not.
+    """
     plan = make_dnb_plan(outgoing, incoming, tracks)
     plan.update(fallback=True, fallback_reason=reason, attempted_planner=PLANNER_NAME,
                 llm_attempts=len(attempts))

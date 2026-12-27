@@ -9,9 +9,9 @@ from djmix import config
 from djmix.dnb import llm_planner, planner
 from djmix.dnb.compare import compare
 from djmix.dnb.llm_planner import (REASONS, build_prompt, decision_schema, expand_decision,
-                                   llm_envelopes, plan_with_llm, ranges, summarise,
+                                   plan_with_llm, ranges, summarise,
                                    usable_cues)
-from djmix.dnb.planner import dnb_envelopes, make_dnb_plan
+from djmix.dnb.planner import dnb_envelopes, make_dnb_plan, switch_envelopes
 from djmix.dnb.validate_dnb import low_end_errors, low_end_gaps, solid, validate_dnb
 from djmix.plan import gain_at
 
@@ -114,13 +114,13 @@ def test_ranges_and_solid():
 # ------------------------------------------------------------- envelopes and decisions
 
 def test_same_choices_as_the_baseline_give_the_same_gains():
-    assert llm_envelopes(32, 24) == dnb_envelopes(32)
+    assert switch_envelopes(32, 24) == dnb_envelopes(32)
 
 
 @pytest.mark.parametrize("length,switch", [(16, 8), (16, 16), (32, 8), (32, 16), (32, 24),
                                            (32, 32)])
 def test_only_one_bassline_at_every_allowed_switch(length, switch):
-    gains = llm_envelopes(length, switch)
+    gains = switch_envelopes(length, switch)
     for step in range(length * 32):
         bar = step / 32
         levels = [gain_at(gains[r]["bass"], bar) for r in ("outgoing", "incoming")]
@@ -280,7 +280,7 @@ def script(pair, monkeypatch, tmp_path):
     monkeypatch.setattr(module, "read_tracks", lambda: {
         t: {**TRACKS["a"], "beat1_shift": 0} for t in made})
     monkeypatch.setattr(module, "analyze_track",
-                        lambda t, wav, shift: {**made[t], "track_id": t})
+                        lambda t, wav, shift, phrase_start_s=None: {**made[t], "track_id": t})
     monkeypatch.setattr(module, "model_name", lambda: config.LLM_MODEL)
     for name in ("PLANS_DIR", "MIXES_DIR", "QA_DIR"):
         monkeypatch.setattr(module, name, tmp_path / name)
@@ -307,7 +307,7 @@ def test_script_reports_a_fallback_loudly(script, monkeypatch, capsys):
         a, b, t, FakeClient(*[answer(switch=16)] * 4), on_attempt))
     monkeypatch.setattr("sys.argv", ["x", "--pay-up-to", "5"])
     script.main()
-    assert capsys.readouterr().out.count("*** FALLBACK TO THE BASELINE") == 2
+    assert capsys.readouterr().out.count("*** FALLBACK TO THE FIRST BASELINE") == 2
     assert len(script.CALL_LOG.read_text().splitlines()) == 8
     script.main()  # a fallback does not block a new try, and is not overwritten
     assert sorted(p.name.split("_")[-1] for p in script.PLANS_DIR.iterdir()) == [
@@ -325,3 +325,15 @@ def test_script_does_not_pay_twice_for_an_accepted_plan(script, monkeypatch, cap
     monkeypatch.setattr(script, "plan_with_llm", lambda *a, **k: pytest.fail("called"))
     script.main()
     assert capsys.readouterr().out.count("already planned") == 2
+
+
+def test_script_can_plan_chosen_pairs_and_the_limit_covers_them(script, monkeypatch, capsys):
+    monkeypatch.setattr(script, "plan_with_llm", lambda *a, **k: pytest.fail("called"))
+    monkeypatch.setattr("sys.argv", ["x", "--pair", "dnb2", "dnb1"])
+    script.main()
+    shown = capsys.readouterr().out
+    assert "dnb2 -> dnb1" in shown and "dnb1 -> dnb2" not in shown
+    monkeypatch.setattr("sys.argv", ["x", "--pay-up-to", "0.30", "--pair", "dnb2", "dnb1",
+                                     "--pair", "dnb1", "dnb2"])
+    with pytest.raises(SystemExit, match="Stopped before any call"):
+        script.main()

@@ -32,13 +32,33 @@ def find_drops(bass, drums, origin, phrase_bars=16, profile=None):
     return drops
 
 
-def analyze_track(track_id, wav, manual_shift=0):
-    """Return everything the planner needs, as one JSON-friendly dict."""
+def bar_at(downbeats, time_s, track_id):
+    """The bar that starts at a time marked by hand. It must be within half a beat."""
+    bar = int(np.argmin(np.abs(np.asarray(downbeats) - time_s)))
+    if abs(downbeats[bar] - time_s) > (downbeats[1] - downbeats[0]) / 8:
+        raise ValueError(f"{track_id}: phrase_start_s {time_s} is not on beat 1 of a bar. The "
+                         f"nearest bar starts at {downbeats[bar]:.2f} s.")
+    return bar
+
+
+def steady_grid(track_id, wav, keep_whole=False):
+    """(duration, repaired grid). Raises GridRejected. Quick: it needs no stems."""
     duration, _, _ = wav_info(wav)
     _, detected = get_beats(wav, track_id=track_id)
     mix, rate = librosa.load(wav, sr=ANALYSIS_RATE, mono=True)
     onsets = librosa.onset.onset_strength(y=mix, sr=rate, hop_length=64)
-    grid = repair_grid(detected, duration, np.arange(len(onsets)) * 64 / rate, onsets)
+    return duration, repair_grid(detected, duration, np.arange(len(onsets)) * 64 / rate,
+                                 onsets, keep_whole=keep_whole)
+
+
+def analyze_track(track_id, wav, manual_shift=0, phrase_start_s=None):
+    """Return everything the planner needs, as one JSON-friendly dict.
+
+    phrase_start_s: a time where a person marked the start of a 16-bar phrase, or None to
+    find the phrases automatically.
+    """
+    duration, grid = steady_grid(track_id, wav, keep_whole=phrase_start_s is not None)
+    rate = ANALYSIS_RATE
 
     record = get_stems(wav, track_id=track_id, region_name="full")  # cached after first run
     stems = {name: librosa.load(path, sr=ANALYSIS_RATE, mono=True)[0]
@@ -57,6 +77,8 @@ def analyze_track(track_id, wav, manual_shift=0):
                                     phrase_bars)
     if evidence["best"] + manual_shift >= 4:
         origin = (origin + 1) % phrase_bars  # the shift wrapped: bar 0 is one bar earlier
+    if phrase_start_s is not None:
+        origin = bar_at(downbeats, phrase_start_s, track_id) % phrase_bars
     spans = [(i, a, b) for i, (a, b) in enumerate(zip(downbeats[:-1], downbeats[1:]))]
     levels = {name: levels_per_bar(stems[name], rate, spans) for name in stems}
     limits = PROFILE["activity"]
@@ -71,6 +93,7 @@ def analyze_track(track_id, wav, manual_shift=0):
         "grid_report": grid["report"],
         "beat_one": evidence,
         "manual_shift": manual_shift,
+        "phrase_start_s": phrase_start_s,
         "beat_one_position_used": position,
         "kick_offset_ms": round(offset * 1000, 1),
         "kick_offset_spread_ms": None if spread is None else round(spread * 1000, 1),

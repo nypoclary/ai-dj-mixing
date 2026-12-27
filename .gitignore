@@ -21,3 +21,7 @@ __pycache__/
 
 # OS
 .DS_Store
+
+# Mix player frontend: packages and the built page
+webapp/node_modules/
+webapp/dist/

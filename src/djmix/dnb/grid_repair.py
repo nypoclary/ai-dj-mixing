@@ -8,7 +8,8 @@ needs only two numbers: the tempo, and the time of one beat.
   2. Sharpen both with a straight-line fit through the downbeats that agree.
   3. Write out every beat from those two numbers. Duplicates vanish and gaps are filled,
      because the detected list is no longer used.
-  4. Reject the track if the limits in rules_dnb.yaml are not met.
+  4. If the whole song misses the limits in rules_dnb.yaml, keep only its longest steady part.
+  5. Reject the track if that part misses the limits too, or is too short.
 
 The grid says where BEATS are. Which beat is beat 1 is decided in beat_one.py.
 """
@@ -67,11 +68,23 @@ def audio_drift_ms(onset_times, onset_strength, beats, window_s=20.0, search_ms=
     return float(np.max(offsets) - np.min(offsets)), offsets
 
 
-def repair_grid(downbeats, duration_s, onset_times=None, onset_strength=None, profile=None):
+def longest_steady_part(steps, fits, max_gap):
+    """(first bar, last bar) of the longest part without a long unsupported stretch."""
+    supported = np.unique(steps[fits])
+    parts = np.split(supported, np.flatnonzero(np.diff(supported) > max_gap) + 1)
+    best = max(parts, key=lambda part: part[-1] - part[0])
+    return best[0], best[-1]
+
+
+def repair_grid(downbeats, duration_s, onset_times=None, onset_strength=None, profile=None,
+                keep_whole=False):
     """Return the repaired grid and its evidence. Raises GridRejected when it does not fit.
 
     Result keys: bpm, bar_seconds, beats (every beat), first_beat_position (which of 0-3
     the tracker thinks beats[0] is), and "report" with the numbers behind the decision.
+
+    keep_whole: a person has marked a phrase start, so the grid of the steady part is carried
+    on through the whole song instead of cut. The steady part must still pass every limit.
     """
     profile = PROFILE if profile is None else profile
     limits, rules = profile["grid_repair"], profile["rules"]
@@ -96,6 +109,26 @@ def repair_grid(downbeats, duration_s, onset_times=None, onset_strength=None, pr
 
     first = int(np.ceil(-start / beat - 1e-9))
     last = int(np.floor((duration_s - start) / beat))
+
+    # The whole song misses a limit: judge its longest steady part by the same limits.
+    whole_fraction, usable = fraction, 1.0
+    if fraction < limits["min_fit_fraction"] or longest_gap > limits["max_unsupported_bars"]:
+        a, b = longest_steady_part(steps, fits, limits["max_unsupported_bars"])
+        inside = (steps >= a) & (steps <= b)
+        part = float(np.mean(fits[inside]))
+        # A side is only cut where the support stopped, not at the song's own start or end.
+        cut_start = a - steps[0] > limits["max_unsupported_bars"]
+        cut_end = steps[-1] - b > limits["max_unsupported_bars"]
+        part_first = int(a) * 4 if cut_start else first
+        part_last = int(b) * 4 if cut_end else last
+        share = (part_last - part_first) / (last - first)
+        if part >= limits["min_fit_fraction"] and share >= limits["min_usable_fraction"]:
+            fraction = part
+            if not keep_whole:
+                first, last, usable = part_first, part_last, share
+            supported = supported[(supported >= a) & (supported <= b)]
+            longest_gap = int(np.max(np.diff(supported)))
+            n_grid_bars = int(b - a)
     beats = start + np.arange(first, last + 1) * beat
 
     drift, offsets = None, []
@@ -105,7 +138,12 @@ def repair_grid(downbeats, duration_s, onset_times=None, onset_strength=None, pr
     report = {
         "bpm": round(bpm, 3),
         "detected_downbeats": int(len(downbeats)),
-        "fit_fraction": round(fraction, 3),
+        # For the part of the song that the grid is used for.
+        "fit_fraction": round(whole_fraction if keep_whole else fraction, 3),
+        "steady_part_fit_fraction": round(fraction, 3),
+        "whole_song_fit_fraction": round(whole_fraction, 3),
+        "usable_fraction": round(usable, 3),
+        "usable_s": [round(float(beats[0]), 2), round(float(beats[-1]), 2)],
         "did_not_fit": int(np.sum(~fits)),
         "duplicates_or_strays_removed": int(len(downbeats) - len(supported)),
         "bars_filled_in": int(max(0, n_grid_bars - len(supported))),

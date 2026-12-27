@@ -1,0 +1,174 @@
+{
+  "schema_version": "1",
+  "planner": "dnb_rolling",
+  "profile": "dnb (provisional)",
+  "fallback": false,
+  "rationale": "Rolling transition, based on Vande Veire & De Bie (2018). dnb4 starts at its bar 16, 16 bars before its drop. dnb1 leaves from its bar 112. The bass switches on the drop, at transition bar 16, and dnb1 fades out over the last 16 bars.",
+  "pair": "dnb1_to_dnb4",
+  "outgoing": {
+    "track_id": "dnb1",
+    "wav": "data/tracks_wav/D&B 1.wav",
+    "bpm": 173.9997,
+    "bar_seconds": 1.379313,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 154.726565,
+    "cue_downbeat_index": 112,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 1.0,
+    "lufs": -5.25
+  },
+  "incoming": {
+    "track_id": "dnb4",
+    "wav": "data/tracks_wav/D&B 4.wav",
+    "bpm": 174.0007,
+    "bar_seconds": 1.379305,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 22.151281,
+    "cue_downbeat_index": 16,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "phrase_start_s": 0.08,
+    "vocal_active_bars": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 0.7572,
+    "lufs": -2.83,
+    "time_stretch_ratio": 1.0
+  },
+  "transition": {
+    "length_bars": 32,
+    "lead_in_bars": 48,
+    "lead_out_bars": 32,
+    "bass_swap_bar": 16,
+    "bar_seconds": 1.379313,
+    "length_seconds": 44.138,
+    "tempo_gap_pct": 0.0006
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [16, 1.0],
+        [32, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [16, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [8, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [14, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [16, 0.0],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [8, 0.7],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [16, 0.0],
+        [17, 1.0],
+        [32, 1.0]
+      ]
+    }
+  },
+  "accepted_rule_breaks": [
+    "Low-end gap: there is no bassline, and no drop follows it, for 7 bars (transition bars 28 to 34); at most 2 are allowed. Change the bass switch, the length or a cue."
+  ]
+}

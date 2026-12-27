@@ -8,7 +8,7 @@ import pytest
 from djmix import config
 from djmix.dnb.beat_one import kick_offset_s, phrase_origin, score_positions
 from djmix.dnb.grid_repair import GridRejected, downbeats_from_beats, repair_grid
-from djmix.dnb.analyze import find_drops
+from djmix.dnb.analyze import bar_at, find_drops
 from djmix.dnb.planner import choose_cues, dnb_envelopes
 from djmix.dnb.profile import PROFILE, RULES, read_tracks
 from djmix.dnb.validate_dnb import validate_dnb
@@ -246,3 +246,71 @@ def test_script_refuses_to_overwrite(tmp_path):
     with pytest.raises(SystemExit, match="Not overwriting"):
         script.refuse_overwrite([existing])
     assert existing.read_bytes() == b"keep me"
+
+
+# ------------------------------------------------- songs that are steady only in part
+
+def intro_counted_one_beat_late(bars=20):
+    """D&B 4's problem: the tracker's beat 1 moves by one beat after the intro."""
+    truth = true_downbeats()
+    return truth, np.concatenate([truth[:bars] + BEAT, truth[bars:]])
+
+
+def test_a_bad_intro_is_cut_off_and_the_rest_is_kept():
+    truth, detected = intro_counted_one_beat_late()
+    grid = repair_grid(detected, truth[-1] + BAR)
+    assert grid["beats"][0] == pytest.approx(truth[20], abs=0.005)
+    assert grid["beats"][-1] > truth[-1] - 0.005
+    assert grid["report"]["fit_fraction"] == 1.0
+    assert grid["report"]["whole_song_fit_fraction"] == pytest.approx(120 / 140, abs=0.001)
+    ones = downbeats_from_beats(grid["beats"], grid["first_beat_position"])
+    assert np.allclose(ones[:120], truth[20:], atol=0.005)
+
+
+def test_a_bad_ending_is_cut_off():
+    truth = true_downbeats()
+    detected = np.concatenate([truth[:115], truth[115:] + BEAT])
+    grid = repair_grid(detected, truth[-1] + BAR)
+    assert grid["beats"][-1] == pytest.approx(truth[114], abs=0.005)
+
+
+def test_a_song_with_too_little_steady_music_is_still_rejected():
+    truth, detected = intro_counted_one_beat_late(bars=60)
+    with pytest.raises(GridRejected, match="in a row"):
+        repair_grid(detected, truth[-1] + BAR)
+
+
+def test_a_fully_steady_song_is_not_cut():
+    truth = true_downbeats()
+    grid = repair_grid(truth, 200.0)
+    assert grid["beats"][0] < BEAT and grid["report"]["usable_fraction"] == 1.0
+
+
+def test_a_marked_phrase_start_keeps_the_whole_song_on_the_steady_grid():
+    truth, detected = intro_counted_one_beat_late()
+    grid = repair_grid(detected, truth[-1] + BAR, keep_whole=True)
+    ones = downbeats_from_beats(grid["beats"], grid["first_beat_position"])
+    assert np.allclose(ones[:140], truth, atol=0.005)
+    # The evidence is still reported for the whole song.
+    assert grid["report"]["fit_fraction"] == pytest.approx(120 / 140, abs=0.001)
+
+
+def test_a_marked_phrase_start_does_not_rescue_an_unsteady_song():
+    times = np.sort(np.random.default_rng(0).uniform(0, 200, 140))
+    with pytest.raises(GridRejected):
+        repair_grid(times, 200.0, keep_whole=True)
+
+
+def test_a_marked_phrase_start_must_be_on_beat_one():
+    downbeats = true_downbeats(20)
+    assert bar_at(downbeats, downbeats[5] + 0.02, "x") == 5
+    with pytest.raises(ValueError, match="nearest bar"):
+        bar_at(downbeats, downbeats[5] + BEAT, "x")
+
+
+def test_phrase_start_is_read_from_the_list_and_is_optional(tmp_path):
+    path = tmp_path / "tracks.csv"
+    path.write_text("track_id,wav,artist,title,beat1_shift,beat1_confirmed,phrase_start_s\n"
+                    "a,a.wav,X,One,0,,0.08\nb,b.wav,X,Two,0,,\n")
+    tracks = read_tracks(path)
+    assert tracks["a"]["phrase_start_s"] == 0.08 and tracks["b"]["phrase_start_s"] is None

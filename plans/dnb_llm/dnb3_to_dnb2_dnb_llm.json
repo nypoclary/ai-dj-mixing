@@ -1,0 +1,150 @@
+{
+  "schema_version": "1",
+  "planner": "dnb_llm",
+  "profile": "dnb (provisional)",
+  "fallback": false,
+  "rationale": "Bars 64\u201379 form a coherent outgoing section and end cleanly before its next drop at 80. Bars 64\u201379 align the incoming breakdown with its drop at bar 80 immediately after the transition. A 16-bar blend reaches the incoming drop at bar 80 while keeping the phrase structure aligned. Switching at transition bar 8 uses incoming bass through bar 72, allowing only the seven-bar thin build from bars 73\u201379 before the drop.",
+  "pair": "dnb3_to_dnb2",
+  "outgoing": {
+    "track_id": "dnb3",
+    "wav": "data/tracks_wav/D&B 3.wav",
+    "bpm": 173.9929,
+    "bar_seconds": 1.379367,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 88.415729,
+    "cue_downbeat_index": 64,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 0.8817,
+    "lufs": -4.11
+  },
+  "incoming": {
+    "track_id": "dnb2",
+    "wav": "data/tracks_wav/D&B 2.wav",
+    "bpm": 174.0022,
+    "bar_seconds": 1.379293,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 88.432152,
+    "cue_downbeat_index": 64,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 1.0,
+    "lufs": -5.2,
+    "time_stretch_ratio": 0.999946
+  },
+  "transition": {
+    "length_bars": 16,
+    "lead_in_bars": 48,
+    "lead_out_bars": 32,
+    "bass_swap_bar": 8,
+    "bar_seconds": 1.379367,
+    "length_seconds": 22.07,
+    "tempo_gap_pct": 0.0054
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [8, 1.0],
+        [16, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [8, 1.0],
+        [8, 0.0],
+        [16, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [8, 0.0],
+        [16, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [6, 1.0],
+        [8, 0.0],
+        [16, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [8, 1.0],
+        [16, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [8, 0.0],
+        [8, 1.0],
+        [16, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [8, 1.0],
+        [16, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [8, 0.0],
+        [9, 1.0],
+        [16, 1.0]
+      ]
+    }
+  },
+  "llm_decision": {
+    "outgoing_cue_bar": 64,
+    "incoming_cue_bar": 64,
+    "length_bars": 16,
+    "bass_switch_bar": 8,
+    "outgoing_cue_reason": "Bars 64\u201379 form a coherent outgoing section and end cleanly before its next drop at 80.",
+    "incoming_cue_reason": "Bars 64\u201379 align the incoming breakdown with its drop at bar 80 immediately after the transition.",
+    "length_reason": "A 16-bar blend reaches the incoming drop at bar 80 while keeping the phrase structure aligned.",
+    "bass_switch_reason": "Switching at transition bar 8 uses incoming bass through bar 72, allowing only the seven-bar thin build from bars 73\u201379 before the drop."
+  },
+  "warnings": [
+    "Thin low end: dnb2 holds the bass but its main bassline is not playing in 7 of 16 transition bars (9, 10, 11, 12, 13, 14, 15)."
+  ],
+  "llm_attempts": 1
+}

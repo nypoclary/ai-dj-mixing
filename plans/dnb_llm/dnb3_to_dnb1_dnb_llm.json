@@ -1,0 +1,148 @@
+{
+  "schema_version": "1",
+  "planner": "dnb_llm",
+  "profile": "dnb (provisional)",
+  "fallback": false,
+  "rationale": "Bars 144\u2013159 are the outgoing track\u2019s outro, providing a clean final 16-bar exit. Bars 96\u2013111 build directly into the incoming drop at bar 112, which arrives just after the transition. Sixteen bars carries the incoming track from bar 96 through bar 111 and lands cleanly before its bar-112 drop. Switching at transition bar 16 matches incoming bar 112, while the outgoing bass ends at bar 151 and the remaining eight-bar gap is the permitted pre-drop buildup.",
+  "pair": "dnb3_to_dnb1",
+  "outgoing": {
+    "track_id": "dnb3",
+    "wav": "data/tracks_wav/D&B 3.wav",
+    "bpm": 173.9929,
+    "bar_seconds": 1.379367,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 198.765073,
+    "cue_downbeat_index": 144,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 0.8839,
+    "lufs": -4.3
+  },
+  "incoming": {
+    "track_id": "dnb1",
+    "wav": "data/tracks_wav/D&B 1.wav",
+    "bpm": 173.9997,
+    "bar_seconds": 1.379313,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 132.657559,
+    "cue_downbeat_index": 96,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 1.0,
+    "lufs": -5.37,
+    "time_stretch_ratio": 1.0
+  },
+  "transition": {
+    "length_bars": 16,
+    "lead_in_bars": 48,
+    "lead_out_bars": 32,
+    "bass_swap_bar": 16,
+    "bar_seconds": 1.379367,
+    "length_seconds": 22.07,
+    "tempo_gap_pct": 0.0039
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [8, 1.0],
+        [16, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [16, 1.0],
+        [16, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [8, 1.0],
+        [16, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [6, 1.0],
+        [8, 0.0],
+        [16, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [8, 1.0],
+        [16, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [16, 0.0],
+        [16, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [8, 0.7],
+        [16, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [8, 0.0],
+        [9, 1.0],
+        [16, 1.0]
+      ]
+    }
+  },
+  "llm_decision": {
+    "outgoing_cue_bar": 144,
+    "incoming_cue_bar": 96,
+    "length_bars": 16,
+    "bass_switch_bar": 16,
+    "outgoing_cue_reason": "Bars 144\u2013159 are the outgoing track\u2019s outro, providing a clean final 16-bar exit.",
+    "incoming_cue_reason": "Bars 96\u2013111 build directly into the incoming drop at bar 112, which arrives just after the transition.",
+    "length_reason": "Sixteen bars carries the incoming track from bar 96 through bar 111 and lands cleanly before its bar-112 drop.",
+    "bass_switch_reason": "Switching at transition bar 16 matches incoming bar 112, while the outgoing bass ends at bar 151 and the remaining eight-bar gap is the permitted pre-drop buildup."
+  },
+  "warnings": [
+    "Thin low end: dnb3 holds the bass but its main bassline is not playing in 8 of 16 transition bars (8, 9, 10, 11, 12, 13, 14, 15)."
+  ],
+  "llm_attempts": 2
+}

@@ -32,7 +32,7 @@ from djmix.render import render_plan
 
 PAIRS = [("dnb1", "dnb2"), ("dnb2", "dnb1")]
 PLANS_DIR = config.ROOT / "plans" / "dnb_llm"
-BASELINE_DIR = config.ROOT / "plans" / "dnb_baseline"
+BASELINE_DIR = config.ROOT / "plans" / "dnb_rolling"
 MIXES_DIR = config.MIXES_DIR / "dnb"
 QA_DIR = config.QA_DIR / "dnb"
 CALL_LOG = QA_DIR / "llm_calls.jsonl"
@@ -49,11 +49,11 @@ def refuse_overwrite(paths):
         raise SystemExit("Not overwriting existing files:\n  " + "\n  ".join(existing))
 
 
-def estimate(analyses, tracks):
+def estimate(analyses, tracks, pairs=PAIRS):
     """Return (typical USD, most it could cost USD, lines to print)."""
     attempts, cap = PROFILE["llm"]["max_attempts"], PROFILE["llm"]["max_output_tokens"]
     typical, most, lines = 0.0, 0.0, []
-    for out_id, in_id in PAIRS:
+    for out_id, in_id in pairs:
         a, b = analyses[out_id], analyses[in_id]
         size = len((SYSTEM_PROMPT + build_prompt(a, b, tracks)
                     + json.dumps(decision_schema(a, b))).encode("utf-8"))
@@ -79,7 +79,7 @@ def fallback_path(name):
     return PLANS_DIR / f"{name}_FALLBACK{number}.json"
 
 
-def make_plans(analyses, tracks):
+def make_plans(analyses, tracks, pairs=PAIRS):
     """PAID. Ask the model for every pair that has no LLM plan yet; save each at once."""
     # The project's key lives only in .env. Without override=True, an OPENAI_API_KEY set in
     # Windows wins over it, which is why the first paid run was refused (error 401).
@@ -97,7 +97,7 @@ def make_plans(analyses, tracks):
             print(f"    - {message}")
 
     spent, unknown = 0.0, 0
-    for out_id, in_id in PAIRS:
+    for out_id, in_id in pairs:
         name = f"{out_id}_to_{in_id}_dnb_llm"
         path = PLANS_DIR / f"{name}.json"
         print(f"\n=== {out_id} -> {in_id} ===")
@@ -112,7 +112,7 @@ def make_plans(analyses, tracks):
         spent += sum(r["estimated_cost_usd"] or 0 for r in attempts)
         unknown += sum(r["estimated_cost_usd"] is None for r in attempts)
         if plan["fallback"]:
-            print(f"  *** FALLBACK TO THE BASELINE: {plan['fallback_reason']} ***")
+            print(f"  *** FALLBACK TO THE FIRST BASELINE: {plan['fallback_reason']} ***")
         else:
             print(f"  LLM plan VALID on attempt {plan['llm_attempts']}")
             for name, value in plan["llm_decision"].items():
@@ -122,31 +122,40 @@ def make_plans(analyses, tracks):
           (f", plus {unknown} call(s) with unknown cost" if unknown else ""))
 
 
-def render_and_compare(analyses):
-    """Render the saved LLM plans under new names and write the comparison. No API call."""
-    names = [f"{o}_to_{i}_dnb_llm" for o, i in PAIRS]
-    report_path = QA_DIR / "llm_vs_baseline.md"
-    refuse_overwrite([MIXES_DIR / f"{n}.wav" for n in names]
-                     + [QA_DIR / f"{n}.json" for n in names] + [report_path])
+def render_and_compare(analyses, render=True, pairs=PAIRS):
+    """Render the saved LLM plans under new names and write the comparison. No API call.
+
+    With render=False only the comparison is written, for LLM mixes that already exist.
+    """
+    names = [f"{o}_to_{i}_dnb_llm" for o, i in pairs]
+    # Other pairs get a report named after their tracks. llm_vs_baseline.md: first baseline.
+    extra = "" if pairs == PAIRS else "_" + "_".join(sorted({t for p in pairs for t in p}))
+    report_path = QA_DIR / f"llm_vs_rolling{extra}.md"
+    mix_files = [p for n in names for p in (MIXES_DIR / f"{n}.wav", QA_DIR / f"{n}.json")]
+    refuse_overwrite([report_path] + (mix_files if render else []))
     if not any((PLANS_DIR / f"{n}.json").exists() for n in names):
-        raise SystemExit("No accepted LLM plan to render. Fallbacks equal the baseline.")
+        raise SystemExit("No accepted LLM plan to render. Fallbacks equal the first baseline.")
     report = ["# D&B: LLM plans against the baseline\n"]
-    for (out_id, in_id), name in zip(PAIRS, names):
+    for (out_id, in_id), name in zip(pairs, names):
         report.append(f"\n## {out_id} to {in_id}\n")
         if not (PLANS_DIR / f"{name}.json").exists():
             report.append("**FALLBACK:** no LLM plan was accepted, so nothing was rendered; "
-                          "it would equal the baseline. The reason is in the FALLBACK file.\n")
+                          "it would equal the first baseline. The reason is in the FALLBACK file.\n")
             continue
         plan = load_plan(PLANS_DIR / f"{name}.json")
         errors, warnings = validate_dnb(plan, analyses)
         if errors:
             raise SystemExit(f"{name} is not valid: {errors}")
-        baseline = load_plan(BASELINE_DIR / f"{out_id}_to_{in_id}_dnb_baseline.json")
+        baseline = load_plan(BASELINE_DIR / f"{out_id}_to_{in_id}_dnb_rolling.json")
         rows = compare(plan, baseline, analyses)
         report += ["| | Baseline | LLM | |", "|---|---|---|---|"]
         report += [f"| {k} | {b} | {l} | {same} |" for k, b, l, same in rows]
         report.append("\nThe model's reasons (its own words, not checked facts):\n")
         report += [f"- {k}: {v}" for k, v in plan["llm_decision"].items() if "reason" in k]
+        if not render:
+            report += [""] + [f"- Baseline breaks a rule: {e}"
+                              for e in validate_dnb(baseline, analyses)[0]]
+            continue
 
         result = render_plan(plan, out_path=MIXES_DIR / f"{name}.wav")
         alignment = check_dnb_alignment(plan, result)
@@ -171,26 +180,32 @@ def main():
     group.add_argument("--pay-up-to", type=float, metavar="USD",
                        help="make the PAID calls if they cannot cost more than this")
     group.add_argument("--render", action="store_true", help="render the saved LLM plans")
+    group.add_argument("--compare", action="store_true",
+                       help="only write the comparison with the baseline")
+    parser.add_argument("--pair", nargs=2, action="append", metavar=("OUTGOING", "INCOMING"),
+                        help="plan these pairs instead of dnb1 and dnb2")
     parser.add_argument("--show-prompt", action="store_true")
     args = parser.parse_args()
 
+    pairs = [tuple(p) for p in args.pair] if args.pair else PAIRS
     tracks = read_tracks()
-    used = sorted({t for pair in PAIRS for t in pair})
+    used = sorted({t for pair in pairs for t in pair})
     with ThreadPoolExecutor(2) as pool:
         analyses = dict(zip(used, pool.map(
-            lambda t: analyze_track(t, tracks[t]["wav"], tracks[t]["beat1_shift"]), used)))
-    if args.render:
-        render_and_compare(analyses)
+            lambda t: analyze_track(t, tracks[t]["wav"], tracks[t]["beat1_shift"],
+                                    tracks[t].get("phrase_start_s")), used)))
+    if args.render or args.compare:
+        render_and_compare(analyses, args.render, pairs)
         return
 
     if args.show_prompt:
         print("SYSTEM:\n" + SYSTEM_PROMPT)
-        for out_id, in_id in PAIRS:
+        for out_id, in_id in pairs:
             print("\nUSER:\n" + build_prompt(analyses[out_id], analyses[in_id], tracks))
-    typical, most, lines = estimate(analyses, tracks)
+    typical, most, lines = estimate(analyses, tracks, pairs)
     print(f"\nModel {model_name()}, up to {PROFILE['llm']['max_attempts']} calls per pair")
     print("\n".join(lines))
-    print(f"  Typical, both accepted first time (2 calls): ~${typical:.3f}")
+    print(f"  Typical, all accepted first time ({len(pairs)} calls): ~${typical:.3f}")
     print(f"  Most it could cost (every call used, longest answers): ${most:.2f}")
     print("  Prices are the hand-entered ones in config.py, not a bill.")
     if args.pay_up_to is None:
@@ -199,7 +214,7 @@ def main():
     if most > args.pay_up_to:
         raise SystemExit(f"Stopped before any call: this run could cost ${most:.2f}, above "
                          f"your limit of ${args.pay_up_to:.2f}.")
-    make_plans(analyses, tracks)
+    make_plans(analyses, tracks, pairs)
 
 
 if __name__ == "__main__":

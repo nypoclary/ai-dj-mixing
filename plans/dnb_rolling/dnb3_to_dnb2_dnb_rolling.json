@@ -1,0 +1,170 @@
+{
+  "schema_version": "1",
+  "planner": "dnb_rolling",
+  "profile": "dnb (provisional)",
+  "fallback": false,
+  "rationale": "Rolling transition, based on Vande Veire & De Bie (2018). dnb2 starts at its bar 32, 16 bars before its drop. dnb3 leaves from its bar 128. The bass switches on the drop, at transition bar 16, and dnb3 fades out over the last 16 bars.",
+  "pair": "dnb3_to_dnb2",
+  "outgoing": {
+    "track_id": "dnb3",
+    "wav": "data/tracks_wav/D&B 3.wav",
+    "bpm": 173.9929,
+    "bar_seconds": 1.379367,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 176.695204,
+    "cue_downbeat_index": 128,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 0.924,
+    "lufs": -4.3
+  },
+  "incoming": {
+    "track_id": "dnb2",
+    "wav": "data/tracks_wav/D&B 2.wav",
+    "bpm": 174.0022,
+    "bar_seconds": 1.379293,
+    "tempo_method": "steady_grid_repair",
+    "key": null,
+    "cue_s": 44.29478,
+    "cue_downbeat_index": 32,
+    "phrase_origin_bar": 0,
+    "beat_one_position": 0,
+    "beat_one_confidence": "high",
+    "beat_one_manual_shift": 0,
+    "vocal_active_bars": [
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "level_gain": 1.0,
+    "lufs": -4.99,
+    "time_stretch_ratio": 0.999946
+  },
+  "transition": {
+    "length_bars": 32,
+    "lead_in_bars": 48,
+    "lead_out_bars": 32,
+    "bass_swap_bar": 16,
+    "bar_seconds": 1.379367,
+    "length_seconds": 44.14,
+    "tempo_gap_pct": 0.0054
+  },
+  "gains": {
+    "outgoing": {
+      "drums": [
+        [0, 1.0],
+        [16, 1.0],
+        [32, 0.0]
+      ],
+      "bass": [
+        [0, 1.0],
+        [16, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ],
+      "other": [
+        [0, 1.0],
+        [8, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ],
+      "vocals": [
+        [0, 1.0],
+        [14, 1.0],
+        [16, 0.0],
+        [32, 0.0]
+      ]
+    },
+    "incoming": {
+      "drums": [
+        [0, 0.0],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "bass": [
+        [0, 0.0],
+        [16, 0.0],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "other": [
+        [0, 0.0],
+        [8, 0.7],
+        [16, 1.0],
+        [32, 1.0]
+      ],
+      "vocals": [
+        [0, 0.0],
+        [16, 0.0],
+        [17, 1.0],
+        [32, 1.0]
+      ]
+    }
+  }
+}
