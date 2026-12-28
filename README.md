@@ -272,7 +272,6 @@ chatbot are from the house phase and **describe house, not the current app**.
 | `plans/dnb_rolling/`, `plans/dnb_llm/` | Saved baseline and LLM plans. `FALLBACK` in a name means the LLM run failed |
 | `plans/dnb_baseline/` | Plans of the first, hand-written D&B baseline, which was replaced |
 | `tests/` | Automatic tests |
-| `PROJECT_LOG.txt` | Every stage of the project, with decisions, problems and test results |
 | `notes/` | Sources (`REFERENCES.md`) and version problems (`SPIKE_NOTES.md`) |
 | `exam/` | Separate exam work for the same course, not part of the app |
 

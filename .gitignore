@@ -26,3 +26,6 @@ __pycache__/
 # Mix player frontend: packages and the built page
 webapp/node_modules/
 webapp/dist/
+
+# My own work diary: kept on this computer only
+PROJECT_LOG.txt
