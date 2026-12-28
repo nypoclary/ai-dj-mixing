@@ -18,7 +18,6 @@ Determinism: demucs runs with shifts=0 and pedalboard.time_stretch is determinis
 rendering the same plan twice gives byte-identical output. tests/test_render.py checks it.
 """
 import json
-from pathlib import Path
 
 import numpy as np
 
@@ -323,55 +322,6 @@ def measure_offset_and_drift(outgoing_drums, incoming_drums, sample_rate, bar_se
         "confidence_first": round(confidence_first, 3),
         "confidence_second": round(confidence_second, 3),
     }
-
-
-def measure_drift(outgoing_drums, incoming_drums, sample_rate, bar_seconds, length_bars,
-                  max_lag_ms=120.0):
-    """Measure, bar by bar, how far the incoming drums sit from the outgoing drums.
-
-    Both signals must already be on the OUTPUT grid, with sample 0 at the start of the
-    transition. Returns (lags_ms, bars_used): positive lag means the incoming track is LATE.
-
-    A bar is DISCARDED when the correlation is too weak to trust, or when its best lag
-    sits on the edge of the search window. Both mean the same thing: no real match was
-    found. This is necessary, not cosmetic. Correlating t01's drums against THEMSELVES
-    returns 0.0 ms for every bar except bar 12, where the drums are too sparse and the
-    answer is -97.9 ms. Without this filter one such bar makes the whole measurement
-    look like a 100 ms failure.
-
-    Honest limitation even so: the two tracks have different drum patterns, so a peak can
-    still line up on the wrong hit. That is why the caller compares this with the
-    predicted drift and trusts neither when they disagree.
-    """
-    out_env = drum_envelope(outgoing_drums, sample_rate)
-    in_env = drum_envelope(incoming_drums, sample_rate)
-    max_lag = int(round(max_lag_ms / 1000.0 * sample_rate))
-    bar_samples = int(round(bar_seconds * sample_rate))
-
-    lags, bars_used = [], []
-    for bar in range(length_bars):
-        lo = bar * bar_samples
-        hi = lo + bar_samples
-        if hi + max_lag > min(len(out_env), len(in_env)) or lo - max_lag < 0:
-            continue
-        a = out_env[lo:hi]
-        b = in_env[lo - max_lag:hi + max_lag]
-        if np.std(a) < 1e-9 or np.std(b) < 1e-9:
-            continue  # silence: nothing to align
-
-        a = (a - a.mean()) / (np.std(a) + 1e-12)
-        b = (b - b.mean()) / (np.std(b) + 1e-12)
-        correlation = np.correlate(b, a, mode="valid") / len(a)  # ~ correlation coefficient
-        best = int(np.argmax(correlation))
-
-        if correlation[best] < MIN_CORRELATION:
-            continue  # the two bars do not really match: no honest answer
-        if best == 0 or best == len(correlation) - 1:
-            continue  # peak is at the edge of the search: the true lag is outside it
-
-        lags.append((best - max_lag) / sample_rate * 1000.0)
-        bars_used.append(bar)
-    return lags, bars_used
 
 
 def predict_drift(plan, downbeats_by_track):

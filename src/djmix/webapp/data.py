@@ -28,7 +28,7 @@ from djmix.analyze.key import estimate_key
 from djmix.audio_io import load_wav, wav_info
 from djmix.dnb.analyze import analyze_track
 from djmix.dnb.llm_planner import summarise
-from djmix.dnb.profile import PROFILE, PROFILE_FILE, RULES, read_tracks
+from djmix.dnb.profile import PROFILE, PROFILE_FILE, read_tracks
 from djmix.dnb.validate_dnb import validate_dnb
 from djmix.plan import STEM_NAMES, load_plan, required_span
 from djmix.planners.baseline import integrated_lufs

@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from djmix import config
-from djmix.plan import SCHEMA_VERSION, STEM_NAMES
+from djmix.plan import SCHEMA_VERSION
 from djmix.planners.baseline import baseline_envelopes
 from djmix.validate import validate
 

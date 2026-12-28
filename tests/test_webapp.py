@@ -7,10 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from djmix.audio_io import save_wav
-from djmix.dnb import planner
 from djmix.dnb import rolling
 from djmix.dnb.planner import dnb_envelopes
-from djmix.dnb.profile import RULES
 from djmix.dnb.validate_dnb import validate_dnb
 from djmix.plan import gain_at
 from djmix.webapp import data

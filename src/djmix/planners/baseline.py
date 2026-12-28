@@ -26,8 +26,7 @@ from djmix import config
 from djmix.analyze.beats import get_beats, tempo_bpm
 from djmix.audio_io import load_wav
 from djmix.plan import SCHEMA_VERSION, required_span
-from djmix.tempo import (bar_seconds, fold_tempo, refine_tempo_from_downbeats,
-                         tempo_gap_check)
+from djmix.tempo import fold_tempo, refine_tempo_from_downbeats, tempo_gap_check
 
 PLANNER_NAME = "baseline"
 

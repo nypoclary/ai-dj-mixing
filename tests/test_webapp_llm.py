@@ -8,7 +8,7 @@ import pytest
 
 from djmix.dnb import llm_planner
 from djmix.webapp import llm_job
-from test_mix_two import GOOD, analysis, project, use  # noqa: F401 (a fixture)
+from test_mix_two import analysis, project, use  # noqa: F401 (a fixture)
 from test_webapp_jobs import page  # noqa: F401 (a fixture)
 
 LEVELS = {s: [-20.0] * 160 for s in ("drums", "bass", "other", "vocals")}

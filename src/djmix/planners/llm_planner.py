@@ -10,12 +10,11 @@ import numpy as np
 
 from djmix import config
 from djmix.analyze.beats import get_beats, tempo_bpm
-from djmix.llm import (LLMUnavailable, ask_for_decision, estimate_cost_usd, llm_enabled,
-                       model_name)
+from djmix.llm import LLMUnavailable, ask_for_decision, llm_enabled, model_name
 from djmix.plan import (SCHEMA_VERSION, check_span_in_one_region, required_span,
                        stem_region_spans)
-from djmix.planners.baseline import (_fit_record, find_stable_downbeat, integrated_lufs,
-                                     level_gains_from_lufs, make_baseline_plan)
+from djmix.planners.baseline import (_fit_record, integrated_lufs, level_gains_from_lufs,
+                                     make_baseline_plan)
 from djmix.tempo import refine_tempo_from_downbeats, tempo_gap_check
 from djmix.validate import validate
 
