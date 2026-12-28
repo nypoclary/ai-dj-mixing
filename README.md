@@ -133,7 +133,7 @@ compares every rule with published sources.
 
 ## Results so far
 
-**Blind listening (night of 27 to 28 December 2026).** Five people took part without knowing
+**Blind listening (during 25 to 28 December 2026).** Five people took part without knowing
 which version was the LLM's: two who know DJing and heard every pair, and three who are interested in DJing.
 - All five preferred the **LLM over the baseline where the grid fit is 90% or more**. The grid fit is the
   "% fit" that the player shows for each song.
